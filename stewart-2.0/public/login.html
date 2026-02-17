@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login | Meet Stewart</title>
+    <link rel="stylesheet" href="css/styles.css">
+    <style>
+        body {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+        }
+        .auth-container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+            width: 100%;
+            max-width: 420px;
+        }
+        .auth-header {
+            background: linear-gradient(135deg, #2c3e50 0%, #3498db 100%);
+            padding: 30px;
+            text-align: center;
+            color: white;
+        }
+        .auth-header h1 {
+            margin: 0;
+            font-size: 28px;
+        }
+        .auth-header p {
+            margin: 10px 0 0;
+            opacity: 0.9;
+        }
+        .auth-tabs {
+            display: flex;
+            border-bottom: 1px solid #eee;
+        }
+        .auth-tab {
+            flex: 1;
+            padding: 15px;
+            text-align: center;
+            cursor: pointer;
+            border: none;
+            background: none;
+            font-size: 16px;
+            color: #666;
+            transition: all 0.3s;
+        }
+        .auth-tab.active {
+            color: #3498db;
+            border-bottom: 2px solid #3498db;
+            font-weight: 600;
+        }
+        .auth-form {
+            padding: 30px;
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #2c3e50;
+            font-weight: 500;
+        }
+        .form-group input {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+            box-sizing: border-box;
+        }
+        .form-group input:focus {
+            outline: none;
+            border-color: #3498db;
+        }
+        .checkbox-group {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            margin-bottom: 20px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            border: 1px solid #e9ecef;
+        }
+        .checkbox-group input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+            margin-top: 2px;
+            flex-shrink: 0;
+        }
+        .checkbox-group label {
+            font-size: 13px;
+            line-height: 1.5;
+            color: #555;
+        }
+        .checkbox-group label a {
+            color: #3498db;
+        }
+        .sms-data-notice {
+            font-size: 11px;
+            color: #666;
+            margin-top: 8px;
+            padding-top: 8px;
+            border-top: 1px solid #dee2e6;
+        }
+        .btn-primary {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+        .auth-footer {
+            text-align: center;
+            padding: 20px;
+            background: #f8f9fa;
+            color: #666;
+            font-size: 14px;
+        }
+        .auth-footer a {
+            color: #3498db;
+            text-decoration: none;
+        }
+        .error-message {
+            background: #ffe6e6;
+            color: #d63031;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: none;
+        }
+        .success-message {
+            background: #d4edda;
+            color: #155724;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: none;
+        }
+        .form-content {
+            display: none;
+        }
+        .form-content.active {
+            display: block;
+        }
+        .forgot-password-link {
+            text-align: center;
+            margin-top: 15px;
+        }
+        .forgot-password-link a {
+            color: #3498db;
+            text-decoration: none;
+            font-size: 14px;
+        }
+        .forgot-password-link a:hover {
+            text-decoration: underline;
+        }
+        .back-to-login {
+            text-align: center;
+            margin-top: 15px;
+        }
+        .back-to-login a {
+            color: #666;
+            text-decoration: none;
+            font-size: 14px;
+        }
+        .back-to-login a:hover {
+            color: #3498db;
+        }
+    </style>
+</head>
+<body>
+    <div class="auth-container">
+        <div class="auth-header">
+            <h1>🎩 Meet Stewart</h1>
+            <p>Your AI Executive Assistant</p>
+        </div>
+        
+        <div class="auth-tabs" id="auth-tabs">
+            <button class="auth-tab active" onclick="showForm('login')">Login</button>
+            <button class="auth-tab" onclick="showForm('signup')">Sign Up</button>
+        </div>
+        
+        <div class="auth-form">
+            <div class="error-message" id="error-message"></div>
+            <div class="success-message" id="success-message"></div>
+            
+            <!-- Login Form -->
+            <div class="form-content active" id="login-form">
+                <form onsubmit="handleLogin(event)">
+                    <div class="form-group">
+                        <label for="login-email">Email</label>
+                        <input type="email" id="login-email" required placeholder="your@email.com">
+                    </div>
+                    <div class="form-group">
+                        <label for="login-password">Password</label>
+                        <input type="password" id="login-password" required placeholder="••••••••">
+                    </div>
+                    <button type="submit" class="btn-primary">Login</button>
+                    <div class="forgot-password-link">
+                        <a href="#" onclick="showForm('forgot'); return false;">Forgot your password?</a>
+                    </div>
+                </form>
+            </div>
+            
+            <!-- Forgot Password Form -->
+            <div class="form-content" id="forgot-form">
+                <form onsubmit="handleForgotPassword(event)">
+                    <p style="color: #666; margin-bottom: 20px;">Enter your email address and we'll send you a link to reset your password.</p>
+                    <div class="form-group">
+                        <label for="forgot-email">Email</label>
+                        <input type="email" id="forgot-email" required placeholder="your@email.com">
+                    </div>
+                    <button type="submit" class="btn-primary">Send Reset Link</button>
+                    <div class="back-to-login">
+                        <a href="#" onclick="showForm('login'); return false;">← Back to Login</a>
+                    </div>
+                </form>
+            </div>
+            
+            <!-- Signup Form -->
+            <div class="form-content" id="signup-form">
+                <form onsubmit="handleSignup(event)">
+                    <div class="form-group">
+                        <label for="signup-name">Full Name</label>
+                        <input type="text" id="signup-name" required placeholder="John Smith">
+                    </div>
+                    <div class="form-group">
+                        <label for="signup-email">Email</label>
+                        <input type="email" id="signup-email" required placeholder="your@email.com">
+                    </div>
+                    <div class="form-group">
+                        <label for="signup-phone">Phone Number</label>
+                        <input type="tel" id="signup-phone" required placeholder="(555) 123-4567">
+                    </div>
+                    <div class="form-group">
+                        <label for="signup-password">Password</label>
+                        <input type="password" id="signup-password" required placeholder="••••••••" minlength="8">
+                    </div>
+                    
+                    <div class="checkbox-group">
+                        <input type="checkbox" id="sms-consent" name="sms-consent">
+                        <label for="sms-consent">
+                            <strong>I consent to receive SMS text messages from Casablanca Express Inc. ("Meet Stewart")</strong> at the phone number provided. Message frequency varies. Message and data rates may apply. Reply STOP to cancel, HELP for help. 
+                            <a href="/sms" target="_blank">View SMS Terms</a>
+                            <div class="sms-data-notice">
+                                🔒 Your mobile number will NOT be shared with third parties for marketing purposes.
+                            </div>
+                        </label>
+                    </div>
+                    
+                    <div class="checkbox-group">
+                        <input type="checkbox" id="terms-consent" required>
+                        <label for="terms-consent">
+                            I agree to the <a href="/terms" target="_blank">Terms of Service</a> and <a href="/privacy" target="_blank">Privacy Policy</a>
+                        </label>
+                    </div>
+                    
+                    <button type="submit" class="btn-primary">Create Account</button>
+                </form>
+            </div>
+        </div>
+        
+        <div class="auth-footer">
+            <a href="/">← Back to Home</a>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = '/api';
+        
+        function showForm(type) {
+            document.querySelectorAll('.auth-tab').forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('.form-content').forEach(form => form.classList.remove('active'));
+            
+            const tabs = document.getElementById('auth-tabs');
+            
+            if (type === 'login') {
+                document.querySelector('.auth-tab:first-child').classList.add('active');
+                document.getElementById('login-form').classList.add('active');
+                tabs.style.display = 'flex';
+            } else if (type === 'signup') {
+                document.querySelector('.auth-tab:last-child').classList.add('active');
+                document.getElementById('signup-form').classList.add('active');
+                tabs.style.display = 'flex';
+            } else if (type === 'forgot') {
+                document.getElementById('forgot-form').classList.add('active');
+                tabs.style.display = 'none';
+            }
+            
+            hideMessages();
+        }
+        
+        function showError(message) {
+            const el = document.getElementById('error-message');
+            el.textContent = message;
+            el.style.display = 'block';
+            document.getElementById('success-message').style.display = 'none';
+        }
+        
+        function showSuccess(message) {
+            const el = document.getElementById('success-message');
+            el.textContent = message;
+            el.style.display = 'block';
+            document.getElementById('error-message').style.display = 'none';
+        }
+        
+        function hideMessages() {
+            document.getElementById('error-message').style.display = 'none';
+            document.getElementById('success-message').style.display = 'none';
+        }
+        
+        async function handleLogin(e) {
+            e.preventDefault();
+            const email = document.getElementById('login-email').value;
+            const password = document.getElementById('login-password').value;
+            
+            try {
+                const response = await fetch(`${API_BASE}/login`, {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({ email, password })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    localStorage.setItem('stewart_token', data.token);
+                    localStorage.setItem('stewart_user', JSON.stringify(data.user));
+                    window.location.href = '/dashboard';
+                } else {
+                    showError(data.message || 'Login failed. Please try again.');
+                }
+            } catch (error) {
+                showError('Connection error. Please try again.');
+            }
+        }
+        
+        async function handleForgotPassword(e) {
+            e.preventDefault();
+            const email = document.getElementById('forgot-email').value;
+            
+            try {
+                const response = await fetch(`${API_BASE}/forgot-password`, {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({ email })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    showSuccess('If an account exists with that email, you will receive a password reset link shortly.');
+                } else {
+                    showSuccess('If an account exists with that email, you will receive a password reset link shortly.');
+                }
+            } catch (error) {
+                showSuccess('If an account exists with that email, you will receive a password reset link shortly.');
+            }
+        }
+        
+        async function handleSignup(e) {
+            e.preventDefault();
+            const name = document.getElementById('signup-name').value;
+            const email = document.getElementById('signup-email').value;
+            const phone = document.getElementById('signup-phone').value;
+            const password = document.getElementById('signup-password').value;
+            const smsConsent = document.getElementById('sms-consent').checked;
+            
+            try {
+                const response = await fetch(`${API_BASE}/signup`, {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({ name, email, phone, password, sms_consent: smsConsent })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    showSuccess('Account created! Please log in.');
+                    setTimeout(() => showForm('login'), 1500);
+                } else {
+                    showError(data.message || 'Signup failed. Please try again.');
+                }
+            } catch (error) {
+                showError('Connection error. Please try again.');
+            }
+        }
+        
+        // Check if already logged in
+        if (localStorage.getItem('stewart_token')) {
+            window.location.href = '/dashboard';
+        }
+    </script>
+</body>
+</html>
