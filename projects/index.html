@@ -1,0 +1,890 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Projects — Stewart</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  background: #0a0a14;
+  color: #ffffff;
+  min-height: 100vh;
+}
+
+/* Ambient background */
+body::before {
+  content: '';
+  position: fixed;
+  top: -40%; left: -20%;
+  width: 80%; height: 80%;
+  background: radial-gradient(ellipse, rgba(201,162,39,0.05) 0%, transparent 70%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* ─── Top Nav ─── */
+.top-nav {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: rgba(10,10,20,0.85);
+  backdrop-filter: blur(20px);
+  border-bottom: 1px solid rgba(255,255,255,0.06);
+  padding: 0 24px;
+}
+.nav-inner {
+  max-width: 1200px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 60px;
+}
+.nav-logo {
+  font-size: 18px;
+  font-weight: 700;
+  color: #d4af37;
+  text-decoration: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.nav-logo span { font-size: 22px; }
+.nav-links {
+  display: flex;
+  gap: 4px;
+  list-style: none;
+}
+.nav-links a {
+  color: #a0a0a0;
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 500;
+  padding: 8px 16px;
+  border-radius: 8px;
+  transition: all 0.2s;
+}
+.nav-links a:hover { color: #fff; background: rgba(255,255,255,0.05); }
+.nav-links a.active { color: #d4af37; background: rgba(201,162,39,0.1); }
+
+/* Hamburger */
+.hamburger {
+  display: none;
+  background: none;
+  border: none;
+  color: #fff;
+  font-size: 24px;
+  cursor: pointer;
+  padding: 4px;
+}
+.mobile-menu {
+  display: none;
+  position: fixed;
+  top: 60px; left: 0; right: 0; bottom: 0;
+  background: rgba(10,10,20,0.97);
+  backdrop-filter: blur(20px);
+  z-index: 99;
+  padding: 24px;
+  flex-direction: column;
+  gap: 8px;
+}
+.mobile-menu.open { display: flex; }
+.mobile-menu a {
+  display: block;
+  color: #a0a0a0;
+  text-decoration: none;
+  font-size: 18px;
+  font-weight: 500;
+  padding: 14px 16px;
+  border-radius: 10px;
+  transition: all 0.2s;
+}
+.mobile-menu a:hover, .mobile-menu a.active { color: #d4af37; background: rgba(201,162,39,0.1); }
+
+@media (max-width: 640px) {
+  .nav-links { display: none; }
+  .hamburger { display: block; }
+}
+
+/* ─── Page Content ─── */
+.page {
+  position: relative;
+  z-index: 1;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 32px 24px 64px;
+}
+
+/* Header */
+.page-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-bottom: 32px;
+}
+.page-header h1 {
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: -0.5px;
+}
+.btn-new-project {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: linear-gradient(135deg, #c9a227, #d4af37);
+  color: #0a0a14;
+  border: none;
+  padding: 11px 24px;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+  transition: all 0.25s ease;
+  box-shadow: 0 4px 16px rgba(201,162,39,0.25);
+  text-decoration: none;
+}
+.btn-new-project:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 24px rgba(201,162,39,0.4);
+}
+
+/* Filter / Sort Bar */
+.filter-bar {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 24px;
+  flex-wrap: wrap;
+}
+.filter-btn {
+  background: rgba(255,255,255,0.05);
+  border: 1px solid rgba(255,255,255,0.08);
+  color: #a0a0a0;
+  padding: 7px 16px;
+  border-radius: 20px;
+  font-size: 13px;
+  font-family: inherit;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.filter-btn:hover { background: rgba(255,255,255,0.08); color: #fff; }
+.filter-btn.active { background: rgba(201,162,39,0.15); border-color: rgba(201,162,39,0.3); color: #d4af37; }
+
+/* ─── Project Grid ─── */
+.project-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 20px;
+}
+@media (max-width: 720px) {
+  .project-grid { grid-template-columns: 1fr; }
+}
+
+/* Project Card */
+.project-card {
+  background: rgba(255,255,255,0.05);
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 16px;
+  padding: 24px;
+  cursor: pointer;
+  transition: all 0.25s ease;
+  position: relative;
+  overflow: hidden;
+}
+.project-card:hover {
+  background: rgba(255,255,255,0.07);
+  border-color: rgba(201,162,39,0.2);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+}
+.project-card-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+.project-name {
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.3;
+  flex: 1;
+}
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 20px;
+  white-space: nowrap;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+.badge-build { background: rgba(59,130,246,0.15); color: #60a5fa; }
+.badge-plan { background: rgba(168,85,247,0.15); color: #c084fc; }
+.badge-automate { background: rgba(251,191,36,0.15); color: #fbbf24; }
+.badge-explore { background: rgba(52,211,153,0.15); color: #34d399; }
+.badge-chat { background: rgba(244,114,182,0.15); color: #f472b6; }
+
+.project-desc {
+  color: #a0a0a0;
+  font-size: 14px;
+  line-height: 1.5;
+  margin-bottom: 16px;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.project-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.project-date {
+  color: #666;
+  font-size: 12px;
+}
+.status-badge {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 3px 10px;
+  border-radius: 20px;
+}
+.status-active { background: rgba(52,211,153,0.15); color: #34d399; }
+.status-completed { background: rgba(201,162,39,0.15); color: #d4af37; }
+.status-paused { background: rgba(255,255,255,0.08); color: #888; }
+
+/* ─── Empty State ─── */
+.empty-state {
+  text-align: center;
+  padding: 80px 20px;
+}
+.empty-avatar {
+  width: 100px; height: 100px;
+  margin: 0 auto 28px;
+  background: linear-gradient(135deg, #c9a227, #d4af37);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 48px;
+  box-shadow: 0 4px 24px rgba(201,162,39,0.25);
+  animation: float 3s ease-in-out infinite;
+}
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
+.empty-state h2 {
+  font-size: 22px;
+  font-weight: 600;
+  margin-bottom: 12px;
+}
+.empty-state p {
+  color: #a0a0a0;
+  font-size: 15px;
+  margin-bottom: 28px;
+  max-width: 400px;
+  margin-left: auto;
+  margin-right: auto;
+  line-height: 1.6;
+}
+
+/* ─── Modal / Detail ─── */
+.modal-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.6);
+  backdrop-filter: blur(6px);
+  z-index: 200;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+.modal-overlay.open {
+  display: flex;
+}
+.modal {
+  background: #13131f;
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 20px;
+  width: 100%;
+  max-width: 580px;
+  max-height: 85vh;
+  overflow-y: auto;
+  padding: 36px;
+  position: relative;
+  box-shadow: 0 24px 64px rgba(0,0,0,0.5);
+  animation: modalIn 0.25s ease;
+}
+@keyframes modalIn {
+  from { opacity: 0; transform: scale(0.95) translateY(10px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
+}
+.modal-close {
+  position: absolute;
+  top: 16px; right: 16px;
+  background: rgba(255,255,255,0.06);
+  border: none;
+  color: #a0a0a0;
+  width: 36px; height: 36px;
+  border-radius: 50%;
+  font-size: 18px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s;
+}
+.modal-close:hover { background: rgba(255,255,255,0.1); color: #fff; }
+
+.modal h2 {
+  font-size: 22px;
+  font-weight: 700;
+  margin-bottom: 8px;
+  padding-right: 40px;
+}
+.modal-desc {
+  color: #a0a0a0;
+  font-size: 15px;
+  line-height: 1.6;
+  margin-bottom: 20px;
+}
+.modal-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 24px;
+}
+
+.modal-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 24px;
+}
+.modal-btn {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 13px 18px;
+  border-radius: 12px;
+  font-size: 14px;
+  font-weight: 500;
+  font-family: inherit;
+  cursor: pointer;
+  transition: all 0.2s;
+  border: 1px solid rgba(255,255,255,0.08);
+  text-decoration: none;
+  text-align: left;
+}
+.modal-btn-primary {
+  background: linear-gradient(135deg, #c9a227, #d4af37);
+  color: #0a0a14;
+  border: none;
+  font-weight: 600;
+}
+.modal-btn-primary:hover { box-shadow: 0 4px 16px rgba(201,162,39,0.3); }
+.modal-btn-secondary {
+  background: rgba(255,255,255,0.05);
+  color: #fff;
+}
+.modal-btn-secondary:hover { background: rgba(255,255,255,0.08); }
+.modal-btn-danger {
+  background: rgba(239,68,68,0.1);
+  color: #f87171;
+  border-color: rgba(239,68,68,0.2);
+}
+.modal-btn-danger:hover { background: rgba(239,68,68,0.18); }
+
+/* Status Switcher */
+.status-switcher {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 24px;
+}
+.status-option {
+  flex: 1;
+  padding: 9px 8px;
+  border-radius: 8px;
+  border: 1px solid rgba(255,255,255,0.1);
+  background: rgba(255,255,255,0.03);
+  color: #a0a0a0;
+  font-size: 12px;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+  text-align: center;
+  transition: all 0.2s;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+.status-option:hover { background: rgba(255,255,255,0.06); color: #fff; }
+.status-option.sel-active { background: rgba(52,211,153,0.15); border-color: rgba(52,211,153,0.3); color: #34d399; }
+.status-option.sel-completed { background: rgba(201,162,39,0.15); border-color: rgba(201,162,39,0.3); color: #d4af37; }
+.status-option.sel-paused { background: rgba(255,255,255,0.08); border-color: rgba(255,255,255,0.15); color: #888; }
+
+/* Conversation History */
+.conversation-toggle {
+  background: rgba(255,255,255,0.04);
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 10px;
+  padding: 12px 16px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: #a0a0a0;
+  font-size: 13px;
+  font-family: inherit;
+  transition: all 0.2s;
+  width: 100%;
+}
+.conversation-toggle:hover { background: rgba(255,255,255,0.06); }
+.conversation-toggle .arrow { transition: transform 0.2s; }
+.conversation-toggle.open .arrow { transform: rotate(180deg); }
+.conversation-history {
+  display: none;
+  margin-top: 12px;
+  max-height: 250px;
+  overflow-y: auto;
+  padding: 12px;
+  background: rgba(0,0,0,0.3);
+  border-radius: 10px;
+  font-size: 13px;
+  line-height: 1.6;
+}
+.conversation-history.open { display: block; }
+.convo-msg {
+  padding: 8px 0;
+  border-bottom: 1px solid rgba(255,255,255,0.04);
+}
+.convo-msg:last-child { border-bottom: none; }
+.convo-role {
+  font-weight: 600;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-bottom: 4px;
+}
+.convo-role.user { color: #60a5fa; }
+.convo-role.assistant { color: #d4af37; }
+.convo-content { color: #a0a0a0; }
+
+/* Delete Confirm */
+.delete-confirm {
+  display: none;
+  background: rgba(239,68,68,0.08);
+  border: 1px solid rgba(239,68,68,0.2);
+  border-radius: 12px;
+  padding: 16px;
+  margin-top: 10px;
+  text-align: center;
+}
+.delete-confirm.open { display: block; }
+.delete-confirm p {
+  color: #f87171;
+  font-size: 14px;
+  margin-bottom: 12px;
+}
+.delete-confirm-btns {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+}
+.delete-confirm-btns button {
+  padding: 8px 20px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+  border: none;
+  transition: all 0.2s;
+}
+.btn-cancel {
+  background: rgba(255,255,255,0.08);
+  color: #a0a0a0;
+}
+.btn-cancel:hover { background: rgba(255,255,255,0.12); color: #fff; }
+.btn-confirm-delete {
+  background: #ef4444;
+  color: #fff;
+}
+.btn-confirm-delete:hover { background: #dc2626; }
+
+/* Loading */
+.loading-state {
+  text-align: center;
+  padding: 60px 20px;
+  color: #a0a0a0;
+}
+.loading-spinner {
+  width: 40px; height: 40px;
+  border: 3px solid rgba(255,255,255,0.1);
+  border-top-color: #c9a227;
+  border-radius: 50%;
+  margin: 0 auto 16px;
+  animation: spin 0.8s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.2); }
+</style>
+</head>
+<body>
+
+<!-- Top Nav -->
+<nav class="top-nav">
+  <div class="nav-inner">
+    <a href="/dashboard/" class="nav-logo"><span>🎩</span> Stewart</a>
+    <ul class="nav-links">
+      <li><a href="/dashboard/">Dashboard</a></li>
+      <li><a href="/ai-journey/">AI Journey</a></li>
+      <li><a href="/projects/" class="active">Projects</a></li>
+      <li><a href="/account/">Account</a></li>
+    </ul>
+    <button class="hamburger" id="hamburgerBtn" aria-label="Menu">☰</button>
+  </div>
+</nav>
+
+<!-- Mobile Menu -->
+<div class="mobile-menu" id="mobileMenu">
+  <a href="/dashboard/">🏠 Dashboard</a>
+  <a href="/ai-journey/">✨ AI Journey</a>
+  <a href="/projects/" class="active">📁 Projects</a>
+  <a href="/account/">👤 Account</a>
+</div>
+
+<!-- Main Content -->
+<div class="page" id="pageContent">
+  <div class="loading-state" id="loadingState">
+    <div class="loading-spinner"></div>
+    <p>Loading projects…</p>
+  </div>
+</div>
+
+<!-- Modal -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal" id="modalContent"></div>
+</div>
+
+<script>
+(function() {
+  // Auth check
+  if (!localStorage.getItem('stewart_token')) {
+    window.location.href = '/login/';
+    return;
+  }
+
+  const page = document.getElementById('pageContent');
+  const loading = document.getElementById('loadingState');
+  const overlay = document.getElementById('modalOverlay');
+  const modal = document.getElementById('modalContent');
+
+  // Hamburger
+  const hamburgerBtn = document.getElementById('hamburgerBtn');
+  const mobileMenu = document.getElementById('mobileMenu');
+  hamburgerBtn.addEventListener('click', () => {
+    mobileMenu.classList.toggle('open');
+    hamburgerBtn.textContent = mobileMenu.classList.contains('open') ? '✕' : '☰';
+  });
+
+  // ── Data ──
+  function getProjects() {
+    try {
+      return JSON.parse(localStorage.getItem('stewart_projects') || '[]');
+    } catch(e) { return []; }
+  }
+
+  function saveProjects(projects) {
+    localStorage.setItem('stewart_projects', JSON.stringify(projects));
+  }
+
+  // ── Relative Time ──
+  function relativeTime(dateStr) {
+    try {
+      const now = Date.now();
+      const then = new Date(dateStr).getTime();
+      const diff = now - then;
+      const mins = Math.floor(diff / 60000);
+      if (mins < 1) return 'Just now';
+      if (mins < 60) return mins + 'm ago';
+      const hrs = Math.floor(mins / 60);
+      if (hrs < 24) return hrs + 'h ago';
+      const days = Math.floor(hrs / 24);
+      if (days < 30) return days + 'd ago';
+      const months = Math.floor(days / 30);
+      if (months < 12) return months + 'mo ago';
+      return Math.floor(months / 12) + 'y ago';
+    } catch(e) { return ''; }
+  }
+
+  // ── Type Info ──
+  const typeConfig = {
+    build: { icon: '🏗️', label: 'Build', cls: 'badge-build' },
+    plan: { icon: '📊', label: 'Plan', cls: 'badge-plan' },
+    automate: { icon: '⚡', label: 'Automate', cls: 'badge-automate' },
+    explore: { icon: '💡', label: 'Explore', cls: 'badge-explore' },
+    chat: { icon: '💬', label: 'Chat', cls: 'badge-chat' }
+  };
+
+  function getTypeInfo(type) {
+    return typeConfig[type] || { icon: '📄', label: type || 'Project', cls: 'badge-build' };
+  }
+
+  // ── Render ──
+  let activeFilter = 'all';
+
+  function render() {
+    const projects = getProjects();
+    let filtered = projects;
+    if (activeFilter !== 'all') {
+      filtered = projects.filter(p => p.status === activeFilter);
+    }
+
+    let html = `
+      <div class="page-header">
+        <h1>📁 My Projects</h1>
+        <a href="/ai-journey/" class="btn-new-project">✨ New Project</a>
+      </div>
+    `;
+
+    if (projects.length > 0) {
+      html += `
+        <div class="filter-bar">
+          <button class="filter-btn ${activeFilter === 'all' ? 'active' : ''}" data-filter="all">All (${projects.length})</button>
+          <button class="filter-btn ${activeFilter === 'active' ? 'active' : ''}" data-filter="active">Active (${projects.filter(p=>p.status==='active').length})</button>
+          <button class="filter-btn ${activeFilter === 'completed' ? 'active' : ''}" data-filter="completed">Completed (${projects.filter(p=>p.status==='completed').length})</button>
+          <button class="filter-btn ${activeFilter === 'paused' ? 'active' : ''}" data-filter="paused">Paused (${projects.filter(p=>p.status==='paused').length})</button>
+        </div>
+      `;
+
+      if (filtered.length === 0) {
+        html += `
+          <div class="empty-state" style="padding:40px 20px;">
+            <p style="color:#a0a0a0;font-size:15px;">No ${activeFilter} projects found.</p>
+          </div>
+        `;
+      } else {
+        html += '<div class="project-grid">';
+        // Sort by created date descending
+        filtered.sort((a, b) => new Date(b.created || 0) - new Date(a.created || 0));
+        filtered.forEach(proj => {
+          const ti = getTypeInfo(proj.type);
+          const statusCls = proj.status === 'active' ? 'status-active' : proj.status === 'completed' ? 'status-completed' : 'status-paused';
+          html += `
+            <div class="project-card" data-id="${proj.id}">
+              <div class="project-card-header">
+                <div class="project-name">${escapeHtml(proj.name)}</div>
+                <span class="badge ${ti.cls}">${ti.icon} ${ti.label}</span>
+              </div>
+              <div class="project-desc">${escapeHtml(proj.description || 'No description')}</div>
+              <div class="project-meta">
+                <span class="project-date">${relativeTime(proj.created)}</span>
+                <span class="status-badge ${statusCls}">${capitalize(proj.status || 'active')}</span>
+              </div>
+            </div>
+          `;
+        });
+        html += '</div>';
+      }
+    } else {
+      html += `
+        <div class="empty-state">
+          <div class="empty-avatar">🎩</div>
+          <h2>No projects yet!</h2>
+          <p>Start your AI Journey to create your first project. Stewart will guide you through the process.</p>
+          <a href="/ai-journey/" class="btn-new-project" style="display:inline-flex;">Start AI Journey →</a>
+        </div>
+      `;
+    }
+
+    page.innerHTML = html;
+
+    // Attach filter listeners
+    document.querySelectorAll('.filter-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        activeFilter = btn.dataset.filter;
+        render();
+      });
+    });
+
+    // Attach card listeners
+    document.querySelectorAll('.project-card').forEach(card => {
+      card.addEventListener('click', () => openDetail(card.dataset.id));
+    });
+  }
+
+  // ── Detail Modal ──
+  function openDetail(projectId) {
+    const projects = getProjects();
+    const proj = projects.find(p => p.id === projectId);
+    if (!proj) return;
+
+    const ti = getTypeInfo(proj.type);
+    const statusCls = proj.status === 'active' ? 'status-active' : proj.status === 'completed' ? 'status-completed' : 'status-paused';
+
+    let convoHtml = '';
+    if (proj.journey_context && proj.journey_context.length > 0) {
+      let msgs = '';
+      proj.journey_context.forEach(msg => {
+        const roleCls = msg.role === 'user' ? 'user' : 'assistant';
+        msgs += `
+          <div class="convo-msg">
+            <div class="convo-role ${roleCls}">${msg.role === 'user' ? 'You' : 'Stewart'}</div>
+            <div class="convo-content">${escapeHtml(typeof msg.content === 'string' ? msg.content : JSON.stringify(msg.content)).substring(0, 500)}</div>
+          </div>
+        `;
+      });
+      convoHtml = `
+        <button class="conversation-toggle" id="convoToggle">
+          <span>💬 Journey Conversation (${proj.journey_context.length} messages)</span>
+          <span class="arrow">▼</span>
+        </button>
+        <div class="conversation-history" id="convoHistory">${msgs}</div>
+      `;
+    }
+
+    modal.innerHTML = `
+      <button class="modal-close" id="modalClose">✕</button>
+      <h2>${escapeHtml(proj.name)}</h2>
+      <p class="modal-desc">${escapeHtml(proj.description || 'No description provided.')}</p>
+      <div class="modal-meta">
+        <span class="badge ${ti.cls}">${ti.icon} ${ti.label}</span>
+        <span class="status-badge ${statusCls}">${capitalize(proj.status || 'active')}</span>
+        <span style="color:#666;font-size:12px;">Created ${relativeTime(proj.created)}</span>
+      </div>
+
+      <label style="font-size:12px;font-weight:600;color:#a0a0a0;text-transform:uppercase;letter-spacing:0.5px;display:block;margin-bottom:8px;">Status</label>
+      <div class="status-switcher" id="statusSwitcher">
+        <button class="status-option ${proj.status === 'active' ? 'sel-active' : ''}" data-status="active">Active</button>
+        <button class="status-option ${proj.status === 'completed' ? 'sel-completed' : ''}" data-status="completed">Completed</button>
+        <button class="status-option ${proj.status === 'paused' ? 'sel-paused' : ''}" data-status="paused">Paused</button>
+      </div>
+
+      <div class="modal-actions">
+        <a href="/dashboard/" class="modal-btn modal-btn-primary" id="btnContinueDash">🏠 Continue in Dashboard</a>
+        <a href="/ai-journey/" class="modal-btn modal-btn-secondary" id="btnResumeJourney">✨ Continue AI Journey</a>
+        <button class="modal-btn modal-btn-danger" id="btnDelete">🗑️ Delete Project</button>
+      </div>
+
+      <div class="delete-confirm" id="deleteConfirm">
+        <p>Are you sure? This cannot be undone.</p>
+        <div class="delete-confirm-btns">
+          <button class="btn-cancel" id="btnCancelDelete">Cancel</button>
+          <button class="btn-confirm-delete" id="btnConfirmDelete">Delete</button>
+        </div>
+      </div>
+
+      ${convoHtml}
+    `;
+
+    overlay.classList.add('open');
+
+    // Close
+    document.getElementById('modalClose').addEventListener('click', closeModal);
+    overlay.addEventListener('click', (e) => { if (e.target === overlay) closeModal(); });
+
+    // Status switcher
+    document.querySelectorAll('#statusSwitcher .status-option').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const newStatus = btn.dataset.status;
+        const allProjects = getProjects();
+        const idx = allProjects.findIndex(p => p.id === projectId);
+        if (idx >= 0) {
+          allProjects[idx].status = newStatus;
+          saveProjects(allProjects);
+          closeModal();
+          render();
+        }
+      });
+    });
+
+    // Continue in Dashboard
+    document.getElementById('btnContinueDash').addEventListener('click', (e) => {
+      e.preventDefault();
+      localStorage.setItem('stewart_active_project', projectId);
+      window.location.href = '/dashboard/';
+    });
+
+    // Resume AI Journey
+    document.getElementById('btnResumeJourney').addEventListener('click', (e) => {
+      e.preventDefault();
+      localStorage.setItem('stewart_active_project', projectId);
+      window.location.href = '/ai-journey/';
+    });
+
+    // Delete
+    document.getElementById('btnDelete').addEventListener('click', () => {
+      document.getElementById('deleteConfirm').classList.add('open');
+    });
+    document.getElementById('btnCancelDelete').addEventListener('click', () => {
+      document.getElementById('deleteConfirm').classList.remove('open');
+    });
+    document.getElementById('btnConfirmDelete').addEventListener('click', () => {
+      const allProjects = getProjects();
+      const updated = allProjects.filter(p => p.id !== projectId);
+      saveProjects(updated);
+      closeModal();
+      render();
+    });
+
+    // Conversation toggle
+    const convoToggle = document.getElementById('convoToggle');
+    const convoHistory = document.getElementById('convoHistory');
+    if (convoToggle) {
+      convoToggle.addEventListener('click', () => {
+        convoToggle.classList.toggle('open');
+        convoHistory.classList.toggle('open');
+      });
+    }
+  }
+
+  function closeModal() {
+    overlay.classList.remove('open');
+  }
+
+  // ── Helpers ──
+  function escapeHtml(text) {
+    const d = document.createElement('div');
+    d.textContent = text;
+    return d.innerHTML;
+  }
+
+  function capitalize(s) {
+    return s ? s.charAt(0).toUpperCase() + s.slice(1) : '';
+  }
+
+  // ── Keyboard ──
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') closeModal();
+  });
+
+  // ── Init ──
+  setTimeout(() => {
+    loading.style.display = 'none';
+    render();
+  }, 400);
+
+})();
+</script>
+</body>
+</html>

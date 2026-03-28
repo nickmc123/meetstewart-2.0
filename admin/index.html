@@ -1,0 +1,1042 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Stewart Admin Console</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0a0a14;--bg-card:rgba(255,255,255,0.05);--bg-card-hover:rgba(255,255,255,0.08);
+  --gold:#c9a227;--gold-light:#d4af37;--gold-glow:rgba(201,162,39,0.15);
+  --red:#e74c3c;--red-glow:rgba(231,76,60,0.15);--green:#2ecc71;--green-glow:rgba(46,204,113,0.15);
+  --yellow:#f1c40f;--yellow-glow:rgba(241,196,15,0.15);
+  --text:#e0e0e0;--text-dim:#888;--text-bright:#fff;
+  --border:rgba(255,255,255,0.08);--border-gold:rgba(201,162,39,0.3);
+  --pr-accent:#9b59b6;--dev-accent:#3498db;
+  --font:'Inter',sans-serif;--mono:'JetBrains Mono',monospace;
+}
+html{font-size:15px}
+body{background:var(--bg);color:var(--text);font-family:var(--font);min-height:100vh;overflow-x:hidden}
+
+/* ACCESS SCREENS */
+#access-denied,#loading-screen{position:fixed;inset:0;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:10000}
+#access-denied h1{color:var(--red);font-size:2rem;margin-bottom:1rem}
+#access-denied p{color:var(--text-dim);font-size:1.1rem}
+#loading-screen .spinner{width:40px;height:40px;border:3px solid var(--border);border-top-color:var(--gold);border-radius:50%;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* TOP BAR */
+.topbar{background:rgba(10,10,20,0.95);border-bottom:1px solid var(--border);padding:0 1.5rem;height:60px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;backdrop-filter:blur(20px)}
+.topbar-left{display:flex;align-items:center;gap:.75rem}
+.topbar-title{font-size:1.15rem;font-weight:700;color:var(--text-bright)}
+.topbar-title span{color:var(--gold)}
+.admin-badge{background:linear-gradient(135deg,var(--red),#c0392b);color:#fff;font-size:.65rem;font-weight:700;padding:2px 8px;border-radius:10px;text-transform:uppercase;letter-spacing:.5px}
+.topbar-right{display:flex;align-items:center;gap:1rem}
+.topbar-user{font-size:.85rem;color:var(--text-dim)}
+.topbar-link{color:var(--gold);text-decoration:none;font-size:.85rem;font-weight:500;transition:color .2s}
+.topbar-link:hover{color:var(--gold-light)}
+.btn-signout{background:rgba(231,76,60,0.15);color:var(--red);border:1px solid rgba(231,76,60,0.3);padding:6px 14px;border-radius:6px;font-size:.8rem;font-weight:600;cursor:pointer;transition:all .2s}
+.btn-signout:hover{background:rgba(231,76,60,0.25)}
+
+/* TABS */
+.tab-bar{display:flex;gap:2px;padding:.75rem 1.5rem 0;background:rgba(10,10,20,0.5);border-bottom:1px solid var(--border);overflow-x:auto}
+.tab-btn{background:none;border:none;color:var(--text-dim);font-family:var(--font);font-size:.85rem;font-weight:500;padding:.65rem 1.25rem;cursor:pointer;border-bottom:2px solid transparent;transition:all .2s;white-space:nowrap;display:flex;align-items:center;gap:.4rem}
+.tab-btn:hover{color:var(--text);background:rgba(255,255,255,0.03)}
+.tab-btn.active{color:var(--gold);border-bottom-color:var(--gold);background:rgba(201,162,39,0.05)}
+.tab-btn .tab-dot{width:6px;height:6px;border-radius:50%;display:inline-block}
+.tab-mobile-select{display:none;width:100%;padding:.75rem 1rem;background:var(--bg-card);color:var(--text);border:1px solid var(--border);border-radius:8px;font-family:var(--font);font-size:.9rem;margin:.75rem 1rem;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='%23888' viewBox='0 0 16 16'%3E%3Cpath d='M8 11L3 6h10z'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center}
+
+/* CONTENT */
+.content{padding:1.5rem;max-width:1400px;margin:0 auto}
+.tab-panel{display:none}
+.tab-panel.active{display:block}
+.section-title{font-size:1.1rem;font-weight:600;color:var(--text-bright);margin-bottom:1rem;display:flex;align-items:center;gap:.5rem}
+.section-title .emoji{font-size:1.2rem}
+
+/* CARDS GRID */
+.cards-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:1rem;margin-bottom:2rem}
+.card{background:var(--bg-card);border:1px solid var(--border);border-radius:12px;padding:1.25rem;transition:all .3s}
+.card:hover{background:var(--bg-card-hover);border-color:rgba(255,255,255,0.12)}
+.card-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:.75rem}
+.card-title{font-weight:600;font-size:.95rem;color:var(--text-bright)}
+.status-dot{width:10px;height:10px;border-radius:50%;display:inline-block;flex-shrink:0}
+.status-dot.green{background:var(--green);box-shadow:0 0 8px var(--green-glow)}
+.status-dot.yellow{background:var(--yellow);box-shadow:0 0 8px var(--yellow-glow)}
+.status-dot.red{background:var(--red);box-shadow:0 0 8px var(--red-glow)}
+.status-dot.checking{background:var(--text-dim);animation:pulse 1s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:.4}50%{opacity:1}}
+.card-detail{font-size:.8rem;color:var(--text-dim);margin-top:.4rem;line-height:1.5}
+.card-detail strong{color:var(--text)}
+.card-value{font-size:1.5rem;font-weight:700;color:var(--gold)}
+
+/* LLM STATUS */
+.llm-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:.75rem;margin-bottom:2rem}
+.llm-card{background:rgba(255,255,255,0.03);border:1px solid var(--border);border-radius:8px;padding:1rem}
+.llm-card .model-name{font-weight:600;font-size:.9rem;color:var(--text-bright);margin-bottom:.25rem}
+.llm-card .model-type{font-size:.75rem;color:var(--gold);text-transform:uppercase;letter-spacing:.3px}
+.llm-card .model-status{font-size:.8rem;color:var(--text-dim);margin-top:.35rem}
+
+/* CHAT INTERFACE (shared by PR & Dev) */
+.chat-container{display:flex;flex-direction:column;height:calc(100vh - 220px);min-height:500px}
+.chat-header{padding:1rem 1.25rem;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.chat-header-info h2{font-size:1.1rem;font-weight:700;margin-bottom:.15rem}
+.chat-header-info .subtitle{font-size:.8rem;color:var(--text-dim)}
+.chat-messages{flex:1;overflow-y:auto;padding:1.25rem;display:flex;flex-direction:column;gap:1rem}
+.chat-msg{max-width:85%;padding:1rem 1.25rem;border-radius:12px;font-size:.9rem;line-height:1.6;word-break:break-word}
+.chat-msg.user{align-self:flex-end;background:rgba(201,162,39,0.15);border:1px solid rgba(201,162,39,0.2);color:var(--text-bright)}
+.chat-msg.assistant{align-self:flex-start;background:var(--bg-card);border:1px solid var(--border);color:var(--text)}
+.chat-msg.assistant pre{background:rgba(0,0,0,0.4);border:1px solid var(--border);border-radius:6px;padding:.75rem;overflow-x:auto;font-family:var(--mono);font-size:.8rem;margin:.5rem 0}
+.chat-msg.assistant code{font-family:var(--mono);font-size:.85rem;background:rgba(0,0,0,0.3);padding:1px 5px;border-radius:3px}
+.chat-msg.assistant pre code{background:none;padding:0}
+.chat-msg .msg-time{font-size:.7rem;color:var(--text-dim);margin-top:.35rem}
+.chat-input-area{padding:1rem 1.25rem;border-top:1px solid var(--border);display:flex;gap:.75rem;align-items:flex-end}
+.chat-input{flex:1;background:rgba(255,255,255,0.05);border:1px solid var(--border);border-radius:10px;padding:.75rem 1rem;color:var(--text);font-family:var(--font);font-size:.9rem;resize:none;min-height:44px;max-height:150px;line-height:1.5;transition:border-color .2s}
+.chat-input:focus{outline:none;border-color:var(--gold)}
+.chat-send{background:var(--gold);color:#000;border:none;width:44px;height:44px;border-radius:10px;cursor:pointer;font-size:1.1rem;display:flex;align-items:center;justify-content:center;transition:all .2s;flex-shrink:0}
+.chat-send:hover{background:var(--gold-light);transform:scale(1.05)}
+.chat-send:disabled{opacity:.4;cursor:not-allowed;transform:none}
+
+/* QUICK ACTIONS */
+.quick-actions{display:flex;flex-wrap:wrap;gap:.5rem;padding:0 1.25rem .75rem}
+.quick-action{background:rgba(255,255,255,0.04);border:1px solid var(--border);border-radius:8px;padding:.5rem .85rem;font-size:.8rem;color:var(--text-dim);cursor:pointer;transition:all .2s;font-family:var(--font)}
+.quick-action:hover{background:rgba(255,255,255,0.08);color:var(--text);border-color:rgba(255,255,255,0.15)}
+
+/* PROJECT SELECT */
+.project-select-bar{padding:.75rem 1.25rem;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:.75rem}
+.project-select-bar label{font-size:.8rem;color:var(--text-dim);font-weight:500}
+.project-select-bar select{background:rgba(255,255,255,0.05);border:1px solid var(--border);color:var(--text);padding:.4rem .75rem;border-radius:6px;font-family:var(--font);font-size:.8rem}
+
+/* PR THEME */
+.chat-container.pr-theme{border:1px solid rgba(155,89,182,0.2);border-radius:12px;background:rgba(155,89,182,0.03)}
+.chat-container.pr-theme .chat-header{border-bottom-color:rgba(155,89,182,0.15)}
+.chat-container.pr-theme .chat-header-info h2{color:var(--pr-accent)}
+.chat-container.pr-theme .chat-send{background:var(--pr-accent)}
+.chat-container.pr-theme .chat-send:hover{background:#a86cc1}
+.chat-container.pr-theme .chat-input:focus{border-color:var(--pr-accent)}
+.chat-container.pr-theme .chat-msg.user{background:rgba(155,89,182,0.15);border-color:rgba(155,89,182,0.2)}
+
+/* DEV THEME */
+.chat-container.dev-theme{border:1px solid rgba(52,152,219,0.2);border-radius:12px;background:rgba(0,0,0,0.2);font-family:var(--mono)}
+.chat-container.dev-theme .chat-header{border-bottom-color:rgba(52,152,219,0.15)}
+.chat-container.dev-theme .chat-header-info h2{color:var(--dev-accent);font-family:var(--mono)}
+.chat-container.dev-theme .chat-header-info .subtitle{font-family:var(--font)}
+.chat-container.dev-theme .chat-send{background:var(--dev-accent)}
+.chat-container.dev-theme .chat-send:hover{background:#5dade2}
+.chat-container.dev-theme .chat-input{font-family:var(--mono);background:rgba(0,0,0,0.3)}
+.chat-container.dev-theme .chat-input:focus{border-color:var(--dev-accent)}
+.chat-container.dev-theme .chat-msg.user{background:rgba(52,152,219,0.12);border-color:rgba(52,152,219,0.2)}
+.chat-container.dev-theme .chat-msg.assistant{font-family:var(--mono);font-size:.85rem;background:rgba(0,0,0,0.3)}
+.dev-warning{background:rgba(231,76,60,0.1);border:1px solid rgba(231,76,60,0.2);border-radius:8px;padding:.6rem 1rem;font-size:.8rem;color:var(--red);margin-bottom:1rem;display:flex;align-items:center;gap:.5rem}
+
+/* OUTPUT CARD */
+.output-card{background:var(--bg-card);border:1px solid var(--border);border-radius:10px;padding:1rem;margin-top:.75rem}
+.output-card .type-badge{display:inline-block;background:rgba(155,89,182,0.2);color:var(--pr-accent);font-size:.7rem;font-weight:600;padding:2px 8px;border-radius:4px;margin-bottom:.5rem;text-transform:uppercase}
+.output-card .output-body{font-size:.88rem;line-height:1.6;color:var(--text);white-space:pre-wrap}
+.output-card .output-actions{display:flex;gap:.5rem;margin-top:.75rem}
+.output-card .output-actions button{background:rgba(255,255,255,0.06);border:1px solid var(--border);color:var(--text-dim);padding:.35rem .75rem;border-radius:6px;font-size:.75rem;cursor:pointer;font-family:var(--font);transition:all .2s}
+.output-card .output-actions button:hover{background:rgba(255,255,255,0.1);color:var(--text)}
+
+/* PROGRESS BARS */
+.progress-bar-wrap{margin-bottom:1rem}
+.progress-bar-label{display:flex;justify-content:space-between;font-size:.85rem;margin-bottom:.3rem}
+.progress-bar-label span:first-child{color:var(--text);font-weight:500;text-transform:capitalize}
+.progress-bar-label span:last-child{color:var(--gold);font-weight:600}
+.progress-bar-track{height:8px;background:rgba(255,255,255,0.06);border-radius:4px;overflow:hidden}
+.progress-bar-fill{height:100%;border-radius:4px;background:linear-gradient(90deg,var(--gold),var(--gold-light));transition:width .8s ease}
+
+/* WORKFLOW CARDS */
+.workflow-card{background:var(--bg-card);border:1px solid var(--border);border-radius:10px;padding:1.1rem;margin-bottom:.75rem;transition:all .3s}
+.workflow-card:hover{border-color:rgba(255,255,255,0.12)}
+.workflow-card .wf-name{font-weight:600;color:var(--text-bright);margin-bottom:.25rem}
+.workflow-card .wf-desc{font-size:.83rem;color:var(--text-dim);line-height:1.5}
+.workflow-card .wf-status{display:inline-block;font-size:.72rem;font-weight:600;padding:2px 8px;border-radius:4px;margin-top:.5rem;text-transform:uppercase}
+.wf-status.completed{background:rgba(46,204,113,0.15);color:var(--green)}
+.wf-status.running{background:rgba(241,196,15,0.15);color:var(--yellow)}
+.wf-status.failed{background:rgba(231,76,60,0.15);color:var(--red)}
+
+/* INSIGHT CARD */
+.insight-card{background:var(--bg-card);border:1px solid var(--border);border-radius:10px;padding:1rem;margin-bottom:.75rem}
+.insight-card .insight-type{font-size:.72rem;text-transform:uppercase;color:var(--gold);font-weight:600;letter-spacing:.3px;margin-bottom:.35rem}
+.insight-card .insight-text{font-size:.88rem;color:var(--text);line-height:1.6}
+
+/* EMPTY STATE */
+.empty-state{text-align:center;padding:3rem 1rem;color:var(--text-dim)}
+.empty-state .emoji{font-size:2.5rem;margin-bottom:.75rem}
+.empty-state p{font-size:.9rem}
+
+/* REFRESH BTN */
+.btn-refresh{background:rgba(201,162,39,0.1);border:1px solid rgba(201,162,39,0.2);color:var(--gold);padding:.45rem 1rem;border-radius:6px;font-size:.8rem;font-weight:500;cursor:pointer;font-family:var(--font);transition:all .2s;display:inline-flex;align-items:center;gap:.35rem}
+.btn-refresh:hover{background:rgba(201,162,39,0.2)}
+
+/* SCROLLBAR */
+::-webkit-scrollbar{width:6px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:rgba(255,255,255,0.1);border-radius:3px}
+::-webkit-scrollbar-thumb:hover{background:rgba(255,255,255,0.2)}
+
+/* MOBILE */
+@media(max-width:768px){
+  .tab-bar{display:none!important}
+  .tab-mobile-select{display:block}
+  .topbar{padding:0 1rem}
+  .topbar-title{font-size:1rem}
+  .topbar-user{display:none}
+  .content{padding:1rem}
+  .cards-grid{grid-template-columns:1fr}
+  .llm-grid{grid-template-columns:1fr}
+  .chat-container{height:calc(100vh - 260px);min-height:400px}
+  .chat-msg{max-width:95%}
+  .quick-actions{flex-wrap:nowrap;overflow-x:auto;padding-bottom:.5rem}
+  .quick-action{flex-shrink:0}
+}
+@media(max-width:480px){
+  html{font-size:14px}
+  .topbar-right{gap:.5rem}
+  .topbar-link{display:none}
+}
+</style>
+</head>
+<body>
+
+<!-- LOADING SCREEN -->
+<div id="loading-screen">
+  <div class="spinner"></div>
+  <p style="margin-top:1rem;color:var(--text-dim);font-size:.9rem;">Verifying admin access...</p>
+</div>
+
+<!-- ACCESS DENIED SCREEN -->
+<div id="access-denied" style="display:none">
+  <h1>🚫 Access Denied</h1>
+  <p>You don't have admin privileges.</p>
+  <p style="margin-top:.5rem;color:var(--text-dim);font-size:.85rem">Redirecting to dashboard in 3 seconds...</p>
+</div>
+
+<!-- MAIN APP (hidden until verified) -->
+<div id="admin-app" style="display:none">
+
+  <!-- TOP BAR -->
+  <div class="topbar">
+    <div class="topbar-left">
+      <div class="topbar-title"><span>⚡</span> Stewart Admin Console</div>
+      <span class="admin-badge">Admin</span>
+    </div>
+    <div class="topbar-right">
+      <span class="topbar-user" id="admin-user-email"></span>
+      <a href="/dashboard/" class="topbar-link">← Back to Dashboard</a>
+      <button class="btn-signout" onclick="signOut()">Sign Out</button>
+    </div>
+  </div>
+
+  <!-- TAB BAR -->
+  <div class="tab-bar" id="tab-bar">
+    <button class="tab-btn active" data-tab="health" onclick="switchTab('health')">
+      <span class="tab-dot status-dot green"></span> System Health
+    </button>
+    <button class="tab-btn" data-tab="stewart-pr" onclick="switchTab('stewart-pr')">
+      📣 Stewart-PR
+    </button>
+    <button class="tab-btn" data-tab="stew-dev" onclick="switchTab('stew-dev')">
+      💻 Stew-Dev
+    </button>
+    <button class="tab-btn" data-tab="workflows" onclick="switchTab('workflows')">
+      ⚙️ Workflows
+    </button>
+    <button class="tab-btn" data-tab="discovery" onclick="switchTab('discovery')">
+      🔍 Discovery
+    </button>
+  </div>
+
+  <!-- MOBILE SELECT -->
+  <select class="tab-mobile-select" id="tab-mobile" onchange="switchTab(this.value)">
+    <option value="health">🟢 System Health</option>
+    <option value="stewart-pr">📣 Stewart-PR</option>
+    <option value="stew-dev">💻 Stew-Dev</option>
+    <option value="workflows">⚙️ Workflows</option>
+    <option value="discovery">🔍 Discovery</option>
+  </select>
+
+  <!-- CONTENT -->
+  <div class="content">
+
+    <!-- TAB 1: SYSTEM HEALTH -->
+    <div class="tab-panel active" id="panel-health">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1.25rem">
+        <div class="section-title" style="margin-bottom:0"><span class="emoji">🩺</span> Backend Services</div>
+        <button class="btn-refresh" onclick="refreshHealth()">🔄 Refresh</button>
+      </div>
+      <div class="cards-grid" id="health-cards"></div>
+
+      <div class="section-title"><span class="emoji">🤖</span> Beast / LLM Status</div>
+      <div id="llm-status-area">
+        <div style="color:var(--text-dim);font-size:.85rem;padding:1rem 0">Loading LLM status...</div>
+      </div>
+
+      <div class="section-title" style="margin-top:1.5rem"><span class="emoji">⚡</span> Circuit Breaker & Internals</div>
+      <div id="internals-area">
+        <div style="color:var(--text-dim);font-size:.85rem;padding:1rem 0">Loading...</div>
+      </div>
+    </div>
+
+    <!-- TAB 2: STEWART-PR -->
+    <div class="tab-panel" id="panel-stewart-pr">
+      <div class="chat-container pr-theme">
+        <div class="chat-header">
+          <div class="chat-header-info">
+            <h2>📣 Stewart-PR</h2>
+            <div class="subtitle">Social & PR Agent — Content creation, social media, PR campaigns</div>
+          </div>
+        </div>
+        <div class="project-select-bar">
+          <label>Project:</label>
+          <select id="pr-project-select">
+            <option value="">— No project —</option>
+          </select>
+        </div>
+        <div class="quick-actions" id="pr-quick-actions">
+          <button class="quick-action" onclick="prQuickAction('Draft a social media post for our latest update')">📝 Draft social post</button>
+          <button class="quick-action" onclick="prQuickAction('Create a PR campaign strategy')">📣 Create PR campaign</button>
+          <button class="quick-action" onclick="prQuickAction('Write an email blast for our newsletter')">📧 Write email blast</button>
+          <button class="quick-action" onclick="prQuickAction('Build a content calendar for the next month')">📊 Content calendar</button>
+          <button class="quick-action" onclick="prQuickAction('Define our brand voice guide')">🎨 Brand voice guide</button>
+        </div>
+        <div class="chat-messages" id="pr-messages">
+          <div class="empty-state">
+            <div class="emoji">📣</div>
+            <p>Ask Stewart-PR to create content, campaigns, or social media strategies.</p>
+          </div>
+        </div>
+        <div class="chat-input-area">
+          <textarea class="chat-input" id="pr-input" placeholder="Ask Stewart-PR to create content, campaigns, or social media strategies..." rows="1" onkeydown="handlePrKey(event)"></textarea>
+          <button class="chat-send" id="pr-send" onclick="sendPrMessage()">➤</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 3: STEW-DEV -->
+    <div class="tab-panel" id="panel-stew-dev">
+      <div class="dev-warning">⚠️ Internal use only — All actions are logged. Use responsibly.</div>
+      <div class="chat-container dev-theme">
+        <div class="chat-header">
+          <div class="chat-header-info">
+            <h2>💻 Stew-Dev</h2>
+            <div class="subtitle">Internal Developer Agent — Build features, modify code, assist development</div>
+          </div>
+        </div>
+        <div class="quick-actions">
+          <button class="quick-action" onclick="devQuickAction('Build a new feature: ')">🔧 Build feature</button>
+          <button class="quick-action" onclick="devQuickAction('Debug this issue: ')">🐛 Debug issue</button>
+          <button class="quick-action" onclick="devQuickAction('Deploy an update for: ')">📦 Deploy update</button>
+          <button class="quick-action" onclick="devQuickAction('Code review: ')">📋 Code review</button>
+          <button class="quick-action" onclick="devQuickAction('Architecture plan for: ')">🏗️ Architecture plan</button>
+        </div>
+        <div class="chat-messages" id="dev-messages">
+          <div class="empty-state">
+            <div class="emoji">💻</div>
+            <p>Describe the feature or code change you need.</p>
+          </div>
+        </div>
+        <div class="chat-input-area">
+          <textarea class="chat-input" id="dev-input" placeholder="Describe the feature or code change..." rows="1" onkeydown="handleDevKey(event)" style="font-family:var(--mono)"></textarea>
+          <button class="chat-send" id="dev-send" onclick="sendDevMessage()">➤</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 4: WORKFLOWS -->
+    <div class="tab-panel" id="panel-workflows">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1.25rem">
+        <div class="section-title" style="margin-bottom:0"><span class="emoji">⚙️</span> Workflow Templates</div>
+        <button class="btn-refresh" onclick="loadWorkflows()">🔄 Refresh</button>
+      </div>
+      <div id="workflow-templates">
+        <div style="color:var(--text-dim);font-size:.85rem">Loading templates...</div>
+      </div>
+      <div class="section-title" style="margin-top:2rem"><span class="emoji">📜</span> Workflow Runs</div>
+      <div id="workflow-runs">
+        <div style="color:var(--text-dim);font-size:.85rem">Loading runs...</div>
+      </div>
+    </div>
+
+    <!-- TAB 5: DISCOVERY -->
+    <div class="tab-panel" id="panel-discovery">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1.25rem">
+        <div class="section-title" style="margin-bottom:0"><span class="emoji">🔍</span> Confidence Scores</div>
+        <button class="btn-refresh" onclick="loadDiscovery()">🔄 Refresh</button>
+      </div>
+      <div id="confidence-scores">
+        <div style="color:var(--text-dim);font-size:.85rem">Loading confidence data...</div>
+      </div>
+      <div class="section-title" style="margin-top:2rem"><span class="emoji">💡</span> Insights</div>
+      <div id="discovery-insights">
+        <div style="color:var(--text-dim);font-size:.85rem">Loading insights...</div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+// ========== ADMIN CONFIG ==========
+const ADMIN_EMAILS = [
+  'nickmc123@gmail.com',
+  'nick@casablancaexpress.com'
+];
+
+const API_BASE = 'https://stewart-infrastructure-production.up.railway.app';
+const DASHBOARD_API = 'https://stewart-20-production.up.railway.app';
+const PHP_API = 'https://casablancaexpress.com/api/login.php';
+const OLLAMA_URL = 'https://ollama.meetstewart.com';
+
+let currentUser = null;
+
+// ========== AUTH & ACCESS CONTROL ==========
+function init() {
+  const token = localStorage.getItem('stewart_token');
+  if (!token) {
+    window.location.href = '/login/';
+    return;
+  }
+
+  // Decode user from token or localStorage
+  let user = null;
+  try {
+    user = JSON.parse(localStorage.getItem('stewart_user'));
+  } catch(e) {}
+
+  // Also try to decode JWT payload
+  if (!user && token) {
+    try {
+      const payload = JSON.parse(atob(token.split('.')[1]));
+      user = { id: payload.user_id || payload.id || payload.sub, email: payload.email };
+    } catch(e) {}
+  }
+
+  if (!user || !user.email) {
+    window.location.href = '/login/';
+    return;
+  }
+
+  currentUser = user;
+
+  // Check admin
+  const isAdmin = ADMIN_EMAILS.includes(user.email.toLowerCase());
+  if (!isAdmin) {
+    document.getElementById('loading-screen').style.display = 'none';
+    document.getElementById('access-denied').style.display = 'flex';
+    setTimeout(() => { window.location.href = '/dashboard/'; }, 3000);
+    return;
+  }
+
+  // Grant access
+  document.getElementById('loading-screen').style.display = 'none';
+  document.getElementById('admin-app').style.display = 'block';
+  document.getElementById('admin-user-email').textContent = user.email;
+
+  logAgentAccess('AdminConsole', 'Admin panel accessed');
+
+  // Load initial data
+  refreshHealth();
+  loadProjects();
+}
+
+// ========== ADMIN LOGGING ==========
+function logAgentAccess(agentName, action) {
+  const logs = JSON.parse(localStorage.getItem('admin_agent_logs') || '[]');
+  logs.push({
+    timestamp: new Date().toISOString(),
+    userId: currentUser.id,
+    userEmail: currentUser.email,
+    agent: agentName,
+    action: action
+  });
+  // Keep last 500 logs
+  if (logs.length > 500) logs.splice(0, logs.length - 500);
+  localStorage.setItem('admin_agent_logs', JSON.stringify(logs));
+  console.log(`[ADMIN] ${agentName} invoked by ${currentUser.email}: ${action}`);
+}
+
+function logStewDev(action, messagePreview) {
+  const logs = JSON.parse(localStorage.getItem('stew_dev_log') || '[]');
+  logs.push({
+    timestamp: new Date().toISOString(),
+    userId: currentUser.id,
+    action: action,
+    message_preview: messagePreview.substring(0, 120)
+  });
+  if (logs.length > 300) logs.splice(0, logs.length - 300);
+  localStorage.setItem('stew_dev_log', JSON.stringify(logs));
+  console.log(`[STEW-DEV] ${action}: ${messagePreview.substring(0, 80)}`);
+}
+
+// ========== TAB SWITCHING ==========
+function switchTab(tabId) {
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+
+  const btn = document.querySelector(`.tab-btn[data-tab="${tabId}"]`);
+  if (btn) btn.classList.add('active');
+  document.getElementById(`panel-${tabId}`).classList.add('active');
+  document.getElementById('tab-mobile').value = tabId;
+
+  // Lazy load tab data
+  if (tabId === 'workflows') loadWorkflows();
+  if (tabId === 'discovery') loadDiscovery();
+}
+
+// ========== HEALTH CHECKS ==========
+async function refreshHealth() {
+  const container = document.getElementById('health-cards');
+  const services = [
+    { name: 'Infrastructure (Beast)', url: `${API_BASE}/health`, type: 'json' },
+    { name: 'Dashboard 2.0', url: `${DASHBOARD_API}/health`, type: 'json' },
+    { name: 'PHP API', url: PHP_API, type: 'php' },
+    { name: 'Ollama (LLM)', url: OLLAMA_URL, type: 'reachable' }
+  ];
+
+  container.innerHTML = services.map((s, i) => `
+    <div class="card" id="health-card-${i}">
+      <div class="card-header">
+        <span class="card-title">${s.name}</span>
+        <span class="status-dot checking" id="health-dot-${i}"></span>
+      </div>
+      <div class="card-detail" id="health-detail-${i}">Checking...</div>
+    </div>
+  `).join('');
+
+  // Check each service
+  services.forEach(async (s, i) => {
+    const dot = document.getElementById(`health-dot-${i}`);
+    const detail = document.getElementById(`health-detail-${i}`);
+    try {
+      let resp;
+      if (s.type === 'php') {
+        resp = await fetch(s.url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email: 'healthcheck@test.com', password: 'test' }),
+          signal: AbortSignal.timeout(8000)
+        });
+        // 401 or 400 means alive
+        dot.className = 'status-dot green';
+        detail.innerHTML = `<strong>Status:</strong> Online (HTTP ${resp.status})<br><strong>URL:</strong> ${s.url}`;
+      } else if (s.type === 'reachable') {
+        resp = await fetch(s.url, { signal: AbortSignal.timeout(8000), mode: 'cors' }).catch(async () => {
+          // Try no-cors if CORS blocked
+          return await fetch(s.url, { signal: AbortSignal.timeout(8000), mode: 'no-cors' });
+        });
+        dot.className = 'status-dot green';
+        detail.innerHTML = `<strong>Status:</strong> Reachable<br><strong>URL:</strong> ${s.url}`;
+      } else {
+        resp = await fetch(s.url, { signal: AbortSignal.timeout(8000) });
+        const data = await resp.json().catch(() => null);
+        if (resp.ok) {
+          dot.className = 'status-dot green';
+          let info = `<strong>Status:</strong> Healthy (${resp.status})`;
+          if (data) {
+            if (data.status) info += `<br><strong>Service:</strong> ${data.status}`;
+            if (data.version) info += `<br><strong>Version:</strong> ${data.version}`;
+            if (data.uptime) info += `<br><strong>Uptime:</strong> ${data.uptime}`;
+          }
+          detail.innerHTML = info;
+
+          // If infrastructure, also load LLM status
+          if (i === 0) loadLLMStatus();
+        } else {
+          dot.className = 'status-dot yellow';
+          detail.innerHTML = `<strong>Status:</strong> Degraded (HTTP ${resp.status})`;
+        }
+      }
+    } catch(err) {
+      // Could be CORS error (service is up but won't respond to browser)
+      if (err.name === 'TypeError' && err.message.includes('fetch')) {
+        dot.className = 'status-dot yellow';
+        detail.innerHTML = `<strong>Status:</strong> Possibly online (CORS blocked)<br><strong>Error:</strong> ${err.message}`;
+      } else {
+        dot.className = 'status-dot red';
+        detail.innerHTML = `<strong>Status:</strong> Down<br><strong>Error:</strong> ${err.message || 'Connection failed'}`;
+      }
+    }
+  });
+}
+
+async function loadLLMStatus() {
+  const area = document.getElementById('llm-status-area');
+  const internals = document.getElementById('internals-area');
+  try {
+    const resp = await fetch(`${API_BASE}/llm/status`, { signal: AbortSignal.timeout(10000) });
+    const data = await resp.json();
+
+    if (data.models && Array.isArray(data.models)) {
+      area.innerHTML = '<div class="llm-grid">' + data.models.map(m => `
+        <div class="llm-card">
+          <div class="model-name">${m.name || m.model || 'Unknown'}</div>
+          <div class="model-type">${m.type || m.provider || 'model'}</div>
+          <div class="model-status">${m.status || 'available'}</div>
+        </div>
+      `).join('') + '</div>';
+    } else if (data.primary || data.fallback || data.local) {
+      let html = '<div class="llm-grid">';
+      ['primary', 'fallback', 'local'].forEach(key => {
+        if (data[key]) {
+          const m = typeof data[key] === 'string' ? { name: data[key] } : data[key];
+          html += `
+            <div class="llm-card">
+              <div class="model-name">${m.name || m.model || data[key]}</div>
+              <div class="model-type">${key}</div>
+              <div class="model-status">${m.status || 'configured'}</div>
+            </div>`;
+        }
+      });
+      html += '</div>';
+      area.innerHTML = html;
+    } else {
+      area.innerHTML = `<div class="llm-grid"><div class="llm-card"><div class="model-name">LLM Status</div><div class="model-status"><pre style="font-size:.75rem;white-space:pre-wrap;color:var(--text-dim)">${JSON.stringify(data, null, 2)}</pre></div></div></div>`;
+    }
+
+    // Circuit breaker / internals
+    let intHtml = '<div class="cards-grid">';
+    if (data.circuit_breaker || data.circuitBreaker) {
+      const cb = data.circuit_breaker || data.circuitBreaker;
+      const cbState = typeof cb === 'string' ? cb : (cb.state || cb.status || 'unknown');
+      const cbColor = cbState.toLowerCase() === 'closed' ? 'green' : cbState.toLowerCase() === 'open' ? 'red' : 'yellow';
+      intHtml += `<div class="card"><div class="card-header"><span class="card-title">Circuit Breaker</span><span class="status-dot ${cbColor}"></span></div><div class="card-detail"><strong>State:</strong> ${cbState}</div></div>`;
+    }
+    if (data.ollama || data.ollama_status) {
+      const ost = data.ollama || data.ollama_status;
+      const olState = typeof ost === 'string' ? ost : (ost.status || ost.connected ? 'connected' : 'unknown');
+      intHtml += `<div class="card"><div class="card-header"><span class="card-title">Ollama Connection</span><span class="status-dot ${olState === 'connected' || olState === 'online' ? 'green' : 'yellow'}"></span></div><div class="card-detail"><strong>Status:</strong> ${olState}</div></div>`;
+    }
+    if (data.memory || data.context) {
+      const mem = data.memory || data.context;
+      intHtml += `<div class="card"><div class="card-header"><span class="card-title">Memory / Context</span></div><div class="card-detail">${typeof mem === 'object' ? JSON.stringify(mem) : mem}</div></div>`;
+    }
+    intHtml += '</div>';
+    internals.innerHTML = intHtml === '<div class="cards-grid"></div>' 
+      ? `<div class="card"><div class="card-detail"><pre style="font-size:.75rem;white-space:pre-wrap;color:var(--text-dim)">${JSON.stringify(data, null, 2)}</pre></div></div>` 
+      : intHtml;
+
+  } catch(err) {
+    area.innerHTML = `<div style="color:var(--red);font-size:.85rem">Failed to load LLM status: ${err.message}</div>`;
+    internals.innerHTML = `<div style="color:var(--text-dim);font-size:.85rem">Could not load internals.</div>`;
+  }
+}
+
+// ========== STEWART-PR CHAT ==========
+let prSending = false;
+
+function loadProjects() {
+  try {
+    const projects = JSON.parse(localStorage.getItem('stewart_projects') || '[]');
+    const select = document.getElementById('pr-project-select');
+    projects.forEach(p => {
+      const opt = document.createElement('option');
+      opt.value = p.id || p.name;
+      opt.textContent = p.name || p.title || p.id;
+      select.appendChild(opt);
+    });
+  } catch(e) {}
+}
+
+function prQuickAction(text) {
+  document.getElementById('pr-input').value = text;
+  document.getElementById('pr-input').focus();
+}
+
+function handlePrKey(e) {
+  if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendPrMessage(); }
+}
+
+async function sendPrMessage() {
+  if (prSending) return;
+  const input = document.getElementById('pr-input');
+  const msg = input.value.trim();
+  if (!msg) return;
+
+  prSending = true;
+  document.getElementById('pr-send').disabled = true;
+  input.value = '';
+
+  logAgentAccess('Stewart-PR', msg.substring(0, 100));
+
+  const messagesEl = document.getElementById('pr-messages');
+  // Clear empty state
+  const empty = messagesEl.querySelector('.empty-state');
+  if (empty) empty.remove();
+
+  // Add user message
+  appendChatMsg(messagesEl, 'user', msg);
+
+  // Add loading
+  const loadingId = 'pr-loading-' + Date.now();
+  messagesEl.innerHTML += `<div class="chat-msg assistant" id="${loadingId}"><em style="color:var(--text-dim)">Stewart-PR is thinking...</em></div>`;
+  messagesEl.scrollTop = messagesEl.scrollHeight;
+
+  try {
+    const token = localStorage.getItem('stewart_token');
+    const project = document.getElementById('pr-project-select').value;
+    const contextMsg = `[ADMIN:Stewart-PR]${project ? ` [Project:${project}]` : ''} ${msg}`;
+
+    const resp = await fetch(`${API_BASE}/api/chat`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${token}`
+      },
+      body: JSON.stringify({
+        message: contextMsg,
+        user_id: currentUser.id,
+        context: 'stewart-pr'
+      }),
+      signal: AbortSignal.timeout(60000)
+    });
+
+    const data = await resp.json();
+    const reply = data.response || data.message || data.reply || data.text || JSON.stringify(data);
+
+    const loadEl = document.getElementById(loadingId);
+    if (loadEl) loadEl.remove();
+
+    // Format as output card if it looks like generated content
+    appendPrResponse(messagesEl, reply, msg);
+  } catch(err) {
+    const loadEl = document.getElementById(loadingId);
+    if (loadEl) loadEl.innerHTML = `<span style="color:var(--red)">Error: ${err.message}</span>`;
+  }
+
+  prSending = false;
+  document.getElementById('pr-send').disabled = false;
+  messagesEl.scrollTop = messagesEl.scrollHeight;
+}
+
+function appendPrResponse(container, text, prompt) {
+  const div = document.createElement('div');
+  div.className = 'chat-msg assistant';
+
+  // Detect content type
+  let contentType = 'response';
+  const lowerPrompt = prompt.toLowerCase();
+  if (lowerPrompt.includes('social') || lowerPrompt.includes('post')) contentType = 'social post';
+  else if (lowerPrompt.includes('email') || lowerPrompt.includes('blast')) contentType = 'email';
+  else if (lowerPrompt.includes('campaign') || lowerPrompt.includes('pr')) contentType = 'pr campaign';
+  else if (lowerPrompt.includes('calendar')) contentType = 'content calendar';
+  else if (lowerPrompt.includes('brand')) contentType = 'brand guide';
+
+  const formatted = formatMarkdown(text);
+
+  div.innerHTML = `
+    <div class="output-card">
+      <span class="type-badge">${contentType}</span>
+      <div class="output-body">${formatted}</div>
+      <div class="output-actions">
+        <button onclick="copyContent(this)">📋 Copy</button>
+        <button onclick="saveToProject(this)">💾 Save to Project</button>
+      </div>
+    </div>
+    <div class="msg-time">${new Date().toLocaleTimeString()}</div>
+  `;
+  container.appendChild(div);
+}
+
+// ========== STEW-DEV CHAT ==========
+let devSending = false;
+
+function devQuickAction(text) {
+  document.getElementById('dev-input').value = text;
+  document.getElementById('dev-input').focus();
+}
+
+function handleDevKey(e) {
+  if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendDevMessage(); }
+}
+
+async function sendDevMessage() {
+  if (devSending) return;
+  const input = document.getElementById('dev-input');
+  const msg = input.value.trim();
+  if (!msg) return;
+
+  devSending = true;
+  document.getElementById('dev-send').disabled = true;
+  input.value = '';
+
+  logAgentAccess('Stew-Dev', msg.substring(0, 100));
+  logStewDev('message_sent', msg);
+
+  const messagesEl = document.getElementById('dev-messages');
+  const empty = messagesEl.querySelector('.empty-state');
+  if (empty) empty.remove();
+
+  appendChatMsg(messagesEl, 'user', msg);
+
+  const loadingId = 'dev-loading-' + Date.now();
+  messagesEl.innerHTML += `<div class="chat-msg assistant" id="${loadingId}"><em style="color:var(--text-dim)">Stew-Dev is processing...</em></div>`;
+  messagesEl.scrollTop = messagesEl.scrollHeight;
+
+  try {
+    const token = localStorage.getItem('stewart_token');
+    const contextMsg = `[ADMIN:Stew-Dev] ${msg}`;
+
+    const resp = await fetch(`${API_BASE}/api/chat`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${token}`
+      },
+      body: JSON.stringify({
+        message: contextMsg,
+        user_id: currentUser.id,
+        context: 'stew-dev'
+      }),
+      signal: AbortSignal.timeout(60000)
+    });
+
+    const data = await resp.json();
+    const reply = data.response || data.message || data.reply || data.text || JSON.stringify(data);
+
+    const loadEl = document.getElementById(loadingId);
+    if (loadEl) loadEl.remove();
+
+    logStewDev('response_received', reply);
+    appendChatMsg(messagesEl, 'assistant', reply, true);
+  } catch(err) {
+    const loadEl = document.getElementById(loadingId);
+    if (loadEl) loadEl.innerHTML = `<span style="color:var(--red)">Error: ${err.message}</span>`;
+    logStewDev('error', err.message);
+  }
+
+  devSending = false;
+  document.getElementById('dev-send').disabled = false;
+  messagesEl.scrollTop = messagesEl.scrollHeight;
+}
+
+// ========== CHAT HELPERS ==========
+function appendChatMsg(container, role, text, withSyntax) {
+  const div = document.createElement('div');
+  div.className = `chat-msg ${role}`;
+  if (role === 'assistant') {
+    div.innerHTML = formatMarkdown(text) + `<div class="msg-time">${new Date().toLocaleTimeString()}</div>`;
+  } else {
+    div.textContent = text;
+  }
+  container.appendChild(div);
+  container.scrollTop = container.scrollHeight;
+}
+
+function formatMarkdown(text) {
+  if (!text) return '';
+  // Escape HTML first
+  let html = text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  // Code blocks
+  html = html.replace(/```(\w*)\n?([\s\S]*?)```/g, (_, lang, code) => {
+    return `<pre><code>${code.trim()}</code></pre>`;
+  });
+  // Inline code
+  html = html.replace(/`([^`]+)`/g, '<code>$1</code>');
+  // Bold
+  html = html.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+  // Italic
+  html = html.replace(/\*(.+?)\*/g, '<em>$1</em>');
+  // Line breaks
+  html = html.replace(/\n/g, '<br>');
+  return html;
+}
+
+function copyContent(btn) {
+  const card = btn.closest('.output-card');
+  const body = card.querySelector('.output-body');
+  const text = body.innerText || body.textContent;
+  navigator.clipboard.writeText(text).then(() => {
+    const orig = btn.textContent;
+    btn.textContent = '✅ Copied!';
+    setTimeout(() => btn.textContent = orig, 2000);
+  });
+}
+
+function saveToProject(btn) {
+  const card = btn.closest('.output-card');
+  const body = card.querySelector('.output-body');
+  const type = card.querySelector('.type-badge').textContent;
+  const text = body.innerText || body.textContent;
+  const projectId = document.getElementById('pr-project-select').value;
+
+  if (!projectId) {
+    alert('Select a project first.');
+    return;
+  }
+
+  try {
+    const projects = JSON.parse(localStorage.getItem('stewart_projects') || '[]');
+    const project = projects.find(p => (p.id || p.name) === projectId);
+    if (project) {
+      if (!project.pr_outputs) project.pr_outputs = [];
+      project.pr_outputs.push({
+        type: type,
+        content: text,
+        created: new Date().toISOString()
+      });
+      localStorage.setItem('stewart_projects', JSON.stringify(projects));
+      const orig = btn.textContent;
+      btn.textContent = '✅ Saved!';
+      setTimeout(() => btn.textContent = orig, 2000);
+    }
+  } catch(e) {
+    alert('Failed to save: ' + e.message);
+  }
+}
+
+// ========== WORKFLOWS ==========
+async function loadWorkflows() {
+  const templatesEl = document.getElementById('workflow-templates');
+  const runsEl = document.getElementById('workflow-runs');
+
+  try {
+    const token = localStorage.getItem('stewart_token');
+    const headers = { 'Authorization': `Bearer ${token}` };
+
+    // Templates
+    try {
+      const tResp = await fetch(`${API_BASE}/workflows/templates`, { headers, signal: AbortSignal.timeout(10000) });
+      const tData = await tResp.json();
+      const templates = Array.isArray(tData) ? tData : (tData.templates || tData.data || []);
+
+      if (templates.length === 0) {
+        templatesEl.innerHTML = '<div class="empty-state"><div class="emoji">⚙️</div><p>No workflow templates found.</p></div>';
+      } else {
+        templatesEl.innerHTML = templates.map(t => `
+          <div class="workflow-card">
+            <div class="wf-name">${t.name || t.title || 'Untitled'}</div>
+            <div class="wf-desc">${t.description || t.desc || 'No description'}</div>
+          </div>
+        `).join('');
+      }
+    } catch(err) {
+      templatesEl.innerHTML = `<div style="color:var(--text-dim);font-size:.85rem">Could not load templates: ${err.message}</div>`;
+    }
+
+    // Runs
+    try {
+      const rResp = await fetch(`${API_BASE}/workflows/runs`, { headers, signal: AbortSignal.timeout(10000) });
+      const rData = await rResp.json();
+      const runs = Array.isArray(rData) ? rData : (rData.runs || rData.data || []);
+
+      if (runs.length === 0) {
+        runsEl.innerHTML = '<div class="empty-state"><div class="emoji">📜</div><p>No workflow runs yet.</p></div>';
+      } else {
+        runsEl.innerHTML = runs.map(r => {
+          const status = (r.status || 'unknown').toLowerCase();
+          const statusClass = status === 'completed' ? 'completed' : status === 'running' ? 'running' : status === 'failed' ? 'failed' : '';
+          return `
+            <div class="workflow-card">
+              <div class="wf-name">${r.workflow || r.name || r.template || 'Unnamed Run'}</div>
+              <div class="wf-desc">
+                ${r.input ? '<strong>Input:</strong> ' + (typeof r.input === 'string' ? r.input.substring(0, 100) : JSON.stringify(r.input).substring(0, 100)) : ''}
+                ${r.output ? '<br><strong>Output:</strong> ' + (typeof r.output === 'string' ? r.output.substring(0, 100) : JSON.stringify(r.output).substring(0, 100)) : ''}
+              </div>
+              <span class="wf-status ${statusClass}">${r.status || 'unknown'}</span>
+              ${r.created_at || r.timestamp ? `<div style="font-size:.72rem;color:var(--text-dim);margin-top:.35rem">${new Date(r.created_at || r.timestamp).toLocaleString()}</div>` : ''}
+            </div>
+          `;
+        }).join('');
+      }
+    } catch(err) {
+      runsEl.innerHTML = `<div style="color:var(--text-dim);font-size:.85rem">Could not load runs: ${err.message}</div>`;
+    }
+
+  } catch(err) {
+    templatesEl.innerHTML = `<div style="color:var(--red);font-size:.85rem">Error: ${err.message}</div>`;
+  }
+}
+
+// ========== DISCOVERY ==========
+async function loadDiscovery() {
+  const scoresEl = document.getElementById('confidence-scores');
+  const insightsEl = document.getElementById('discovery-insights');
+
+  if (!currentUser || !currentUser.id) {
+    scoresEl.innerHTML = '<div style="color:var(--text-dim)">No user ID available.</div>';
+    return;
+  }
+
+  const token = localStorage.getItem('stewart_token');
+  const headers = { 'Authorization': `Bearer ${token}` };
+
+  // Confidence scores
+  try {
+    const cResp = await fetch(`${API_BASE}/discovery/confidence/${currentUser.id}`, { headers, signal: AbortSignal.timeout(10000) });
+    const cData = await cResp.json();
+
+    const domains = ['finance', 'ops', 'sales', 'hr', 'it', 'marketing', 'general'];
+    const scores = cData.scores || cData.confidence || cData;
+
+    if (scores && typeof scores === 'object') {
+      let html = '';
+      const keys = Object.keys(scores).length > 0 ? Object.keys(scores) : domains;
+      keys.forEach(domain => {
+        const val = scores[domain];
+        if (val !== undefined && val !== null) {
+          const pct = typeof val === 'number' ? Math.round(val * (val <= 1 ? 100 : 1)) : 0;
+          html += `
+            <div class="progress-bar-wrap">
+              <div class="progress-bar-label">
+                <span>${domain}</span>
+                <span>${pct}%</span>
+              </div>
+              <div class="progress-bar-track">
+                <div class="progress-bar-fill" style="width:${pct}%"></div>
+              </div>
+            </div>
+          `;
+        }
+      });
+      scoresEl.innerHTML = html || '<div class="empty-state"><div class="emoji">📊</div><p>No confidence scores available yet.</p></div>';
+    } else {
+      scoresEl.innerHTML = '<div class="empty-state"><div class="emoji">📊</div><p>No confidence data available.</p></div>';
+    }
+  } catch(err) {
+    scoresEl.innerHTML = `<div style="color:var(--text-dim);font-size:.85rem">Could not load confidence scores: ${err.message}</div>`;
+  }
+
+  // Insights
+  try {
+    const iResp = await fetch(`${API_BASE}/discovery/insights/${currentUser.id}`, { headers, signal: AbortSignal.timeout(10000) });
+    const iData = await iResp.json();
+    const insights = Array.isArray(iData) ? iData : (iData.insights || iData.data || []);
+
+    if (insights.length === 0) {
+      insightsEl.innerHTML = '<div class="empty-state"><div class="emoji">💡</div><p>No insights discovered yet. Stewart learns as you interact.</p></div>';
+    } else {
+      insightsEl.innerHTML = insights.map(ins => `
+        <div class="insight-card">
+          <div class="insight-type">${ins.type || ins.domain || ins.category || 'insight'}</div>
+          <div class="insight-text">${ins.text || ins.content || ins.description || ins.insight || JSON.stringify(ins)}</div>
+        </div>
+      `).join('');
+    }
+  } catch(err) {
+    insightsEl.innerHTML = `<div style="color:var(--text-dim);font-size:.85rem">Could not load insights: ${err.message}</div>`;
+  }
+}
+
+// ========== SIGN OUT ==========
+function signOut() {
+  logAgentAccess('AdminConsole', 'Signed out');
+  localStorage.removeItem('stewart_token');
+  localStorage.removeItem('stewart_user');
+  window.location.href = '/login/';
+}
+
+// ========== AUTO-RESIZE TEXTAREAS ==========
+document.querySelectorAll('.chat-input').forEach(textarea => {
+  textarea.addEventListener('input', function() {
+    this.style.height = 'auto';
+    this.style.height = Math.min(this.scrollHeight, 150) + 'px';
+  });
+});
+
+// ========== INIT ==========
+init();
+</script>
+</body>
+</html>
