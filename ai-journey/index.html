@@ -1,0 +1,1085 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Stewart AI Journey</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg: #0a0a14;
+  --bg-card: rgba(255,255,255,0.05);
+  --bg-card-hover: rgba(255,255,255,0.09);
+  --border: rgba(255,255,255,0.08);
+  --border-hover: rgba(201,162,39,0.3);
+  --gold: #c9a227;
+  --gold-light: #d4af37;
+  --gold-glow: rgba(201,162,39,0.15);
+  --text: #ffffff;
+  --text-muted: #a0a0a0;
+  --text-dim: #6a6a7a;
+  --danger: #e74c3c;
+  --success: #2ecc71;
+  --sidebar-w: 260px;
+  --topbar-h: 64px;
+  --input-h: 72px;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+html, body {
+  height: 100%;
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  overflow: hidden;
+}
+
+/* ─── Scrollbar ─── */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.2); }
+
+/* ─── Layout ─── */
+.app {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding-top: var(--safe-top);
+  padding-bottom: var(--safe-bottom);
+}
+
+/* ─── Top Bar ─── */
+.topbar {
+  height: var(--topbar-h);
+  min-height: var(--topbar-h);
+  display: flex;
+  align-items: center;
+  padding: 0 24px;
+  border-bottom: 1px solid var(--border);
+  background: rgba(10,10,20,0.85);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  z-index: 100;
+  gap: 14px;
+}
+
+.topbar-avatar {
+  width: 38px; height: 38px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--gold), var(--gold-light));
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px; font-weight: 700; color: #0a0a14;
+  flex-shrink: 0;
+  box-shadow: 0 0 16px var(--gold-glow);
+}
+
+.topbar-title {
+  font-size: 18px; font-weight: 600;
+  background: linear-gradient(135deg, var(--gold), var(--gold-light));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.topbar-spacer { flex: 1; }
+
+.topbar-back {
+  color: var(--text-muted);
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 500;
+  display: flex; align-items: center; gap: 6px;
+  padding: 7px 14px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  transition: all 0.2s;
+}
+.topbar-back:hover {
+  color: var(--text);
+  border-color: var(--border-hover);
+  background: var(--bg-card);
+}
+.topbar-back svg { width: 14px; height: 14px; }
+
+/* ─── Main Content ─── */
+.main {
+  flex: 1;
+  display: flex;
+  overflow: hidden;
+}
+
+/* ─── Sidebar ─── */
+.sidebar {
+  width: var(--sidebar-w);
+  min-width: var(--sidebar-w);
+  border-right: 1px solid var(--border);
+  padding: 28px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  background: rgba(10,10,20,0.5);
+}
+
+.sidebar-label {
+  font-size: 10px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  color: var(--text-dim);
+  margin-bottom: 8px;
+  padding-left: 4px;
+}
+
+.stage-item {
+  display: flex; align-items: center; gap: 12px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text-dim);
+  transition: all 0.3s;
+  position: relative;
+  cursor: default;
+}
+.stage-item.active {
+  background: var(--gold-glow);
+  color: var(--text);
+  border: 1px solid rgba(201,162,39,0.2);
+}
+.stage-item.completed {
+  color: var(--text-muted);
+}
+.stage-item.completed .stage-icon {
+  background: rgba(46,204,113,0.15);
+}
+.stage-item .stage-icon {
+  width: 32px; height: 32px;
+  border-radius: 8px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 16px;
+  background: rgba(255,255,255,0.04);
+  flex-shrink: 0;
+}
+.stage-item.active .stage-icon {
+  background: rgba(201,162,39,0.2);
+}
+.stage-connector {
+  width: 2px; height: 18px;
+  background: rgba(255,255,255,0.06);
+  margin-left: 29px;
+  border-radius: 1px;
+}
+.stage-connector.active-conn { background: var(--gold); }
+.stage-connector.completed-conn { background: rgba(46,204,113,0.3); }
+
+/* ─── Mobile Progress Bar ─── */
+.mobile-progress {
+  display: none;
+  padding: 12px 20px;
+  border-bottom: 1px solid var(--border);
+  background: rgba(10,10,20,0.6);
+}
+.progress-track {
+  display: flex; gap: 6px;
+}
+.progress-dot {
+  flex: 1; height: 4px;
+  border-radius: 2px;
+  background: rgba(255,255,255,0.08);
+  transition: all 0.4s;
+}
+.progress-dot.active { background: var(--gold); box-shadow: 0 0 8px var(--gold-glow); }
+.progress-dot.completed { background: rgba(46,204,113,0.5); }
+.progress-stage-label {
+  font-size: 12px;
+  color: var(--text-muted);
+  margin-top: 8px;
+  text-align: center;
+}
+
+/* ─── Chat Area ─── */
+.chat-area {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.messages {
+  flex: 1;
+  overflow-y: auto;
+  padding: 28px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  scroll-behavior: smooth;
+}
+
+/* ─── Message Bubbles ─── */
+.msg-group {
+  display: flex;
+  gap: 12px;
+  max-width: 680px;
+  animation: msgIn 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.msg-group.user {
+  align-self: flex-end;
+  flex-direction: row-reverse;
+}
+
+@keyframes msgIn {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.msg-avatar {
+  width: 34px; height: 34px;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+  font-size: 14px; font-weight: 700;
+  margin-top: 2px;
+}
+.msg-group:not(.user) .msg-avatar {
+  background: linear-gradient(135deg, var(--gold), var(--gold-light));
+  color: #0a0a14;
+}
+.msg-group.user .msg-avatar {
+  background: rgba(255,255,255,0.1);
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+.msg-content {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.msg-bubble {
+  padding: 12px 16px;
+  border-radius: 16px;
+  font-size: 14.5px;
+  line-height: 1.6;
+  color: var(--text);
+}
+.msg-group:not(.user) .msg-bubble {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-top-left-radius: 4px;
+}
+.msg-group.user .msg-bubble {
+  background: linear-gradient(135deg, rgba(201,162,39,0.15), rgba(212,175,55,0.1));
+  border: 1px solid rgba(201,162,39,0.2);
+  border-top-right-radius: 4px;
+}
+
+/* ─── Typing Indicator ─── */
+.typing-indicator {
+  display: flex;
+  gap: 12px;
+  max-width: 680px;
+  animation: msgIn 0.3s ease;
+}
+.typing-dots {
+  display: flex; gap: 5px;
+  padding: 14px 20px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  border-top-left-radius: 4px;
+}
+.typing-dots span {
+  width: 7px; height: 7px;
+  border-radius: 50%;
+  background: var(--text-muted);
+  animation: bounce 1.4s infinite ease-in-out;
+}
+.typing-dots span:nth-child(2) { animation-delay: 0.16s; }
+.typing-dots span:nth-child(3) { animation-delay: 0.32s; }
+@keyframes bounce {
+  0%, 80%, 100% { transform: scale(0.6); opacity: 0.4; }
+  40% { transform: scale(1); opacity: 1; }
+}
+
+/* ─── Option Cards ─── */
+.option-cards {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 4px 0 8px 46px;
+  animation: msgIn 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  animation-delay: 0.1s;
+  animation-fill-mode: backwards;
+}
+.option-card {
+  padding: 12px 18px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text);
+  cursor: pointer;
+  transition: all 0.25s;
+  display: flex; align-items: center; gap: 8px;
+}
+.option-card:hover {
+  background: var(--bg-card-hover);
+  border-color: var(--border-hover);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 16px rgba(0,0,0,0.2);
+}
+.option-card:active { transform: scale(0.97); }
+.option-card .oc-emoji { font-size: 18px; }
+
+/* ─── Project Creation Card ─── */
+.project-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 24px;
+  margin: 4px 0 8px 46px;
+  max-width: 440px;
+  animation: msgIn 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.project-card h3 {
+  font-size: 15px; font-weight: 600;
+  margin-bottom: 18px;
+  display: flex; align-items: center; gap: 8px;
+  color: var(--gold-light);
+}
+.pc-field {
+  margin-bottom: 14px;
+}
+.pc-field label {
+  display: block;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: var(--text-dim);
+  margin-bottom: 6px;
+}
+.pc-input {
+  width: 100%;
+  padding: 10px 14px;
+  background: rgba(255,255,255,0.04);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--text);
+  font-family: 'Inter', sans-serif;
+  font-size: 14px;
+  outline: none;
+  transition: border-color 0.2s;
+}
+.pc-input:focus { border-color: var(--gold); }
+.pc-input[readonly] {
+  opacity: 0.7;
+  cursor: default;
+}
+
+.btn-create {
+  width: 100%;
+  padding: 12px;
+  margin-top: 6px;
+  background: linear-gradient(135deg, var(--gold), var(--gold-light));
+  color: #0a0a14;
+  border: none;
+  border-radius: 10px;
+  font-family: 'Inter', sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.25s;
+}
+.btn-create:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 20px rgba(201,162,39,0.3);
+}
+.btn-create:active { transform: scale(0.98); }
+
+/* ─── Summary Card ─── */
+.summary-card {
+  background: var(--bg-card);
+  border: 1px solid rgba(46,204,113,0.2);
+  border-radius: 16px;
+  padding: 24px;
+  margin: 4px 0 8px 46px;
+  max-width: 440px;
+  animation: msgIn 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.summary-card h3 {
+  font-size: 15px; font-weight: 600;
+  margin-bottom: 14px;
+  color: var(--success);
+  display: flex; align-items: center; gap: 8px;
+}
+.summary-row {
+  display: flex; justify-content: space-between;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 13px;
+}
+.summary-row:last-of-type { border-bottom: none; }
+.summary-row .sr-label { color: var(--text-muted); }
+.summary-row .sr-value { color: var(--text); font-weight: 500; }
+
+.summary-actions {
+  display: flex; gap: 10px; margin-top: 18px;
+}
+.btn-dashboard {
+  flex: 1;
+  padding: 11px;
+  background: linear-gradient(135deg, var(--gold), var(--gold-light));
+  color: #0a0a14;
+  border: none;
+  border-radius: 10px;
+  font-family: 'Inter', sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.25s;
+}
+.btn-dashboard:hover { box-shadow: 0 4px 20px rgba(201,162,39,0.3); transform: translateY(-1px); }
+.btn-continue {
+  flex: 1;
+  padding: 11px;
+  background: var(--bg-card);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  font-family: 'Inter', sans-serif;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.25s;
+}
+.btn-continue:hover { border-color: var(--border-hover); background: var(--bg-card-hover); }
+
+/* ─── Input Area ─── */
+.input-area {
+  padding: 14px 24px;
+  border-top: 1px solid var(--border);
+  background: rgba(10,10,20,0.85);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+}
+.input-wrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: 720px;
+  margin: 0 auto;
+}
+.input-field {
+  flex: 1;
+  padding: 12px 18px;
+  background: rgba(255,255,255,0.05);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  color: var(--text);
+  font-family: 'Inter', sans-serif;
+  font-size: 14px;
+  outline: none;
+  transition: border-color 0.2s;
+  min-height: 46px;
+}
+.input-field:focus { border-color: rgba(201,162,39,0.4); }
+.input-field::placeholder { color: var(--text-dim); }
+
+.btn-send {
+  width: 46px; height: 46px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, var(--gold), var(--gold-light));
+  border: none;
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  transition: all 0.25s;
+  flex-shrink: 0;
+}
+.btn-send:hover { transform: translateY(-1px); box-shadow: 0 4px 16px rgba(201,162,39,0.3); }
+.btn-send:active { transform: scale(0.95); }
+.btn-send:disabled { opacity: 0.4; cursor: not-allowed; transform: none; box-shadow: none; }
+.btn-send svg { width: 20px; height: 20px; fill: #0a0a14; }
+
+/* ─── Responsive ─── */
+@media (max-width: 768px) {
+  .sidebar { display: none; }
+  .mobile-progress { display: block; }
+  .topbar { padding: 0 16px; }
+  .messages { padding: 20px 16px; }
+  .input-area { padding: 12px 16px; }
+  .option-cards { padding-left: 0; flex-direction: column; }
+  .option-card { width: 100%; }
+  .project-card, .summary-card { margin-left: 0; max-width: 100%; }
+  .msg-group { max-width: 100%; }
+  .summary-actions { flex-direction: column; }
+}
+
+@media (max-width: 400px) {
+  .topbar-title { font-size: 16px; }
+  .topbar-back span { display: none; }
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <!-- ─── Top Bar ─── -->
+  <div class="topbar">
+    <div class="topbar-avatar">S</div>
+    <div class="topbar-title">AI Journey</div>
+    <div class="topbar-spacer"></div>
+    <a href="/dashboard/" class="topbar-back">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+      <span>Dashboard</span>
+    </a>
+  </div>
+
+  <!-- ─── Mobile Progress ─── -->
+  <div class="mobile-progress">
+    <div class="progress-track">
+      <div class="progress-dot active" data-stage="1"></div>
+      <div class="progress-dot" data-stage="2"></div>
+      <div class="progress-dot" data-stage="3"></div>
+      <div class="progress-dot" data-stage="4"></div>
+    </div>
+    <div class="progress-stage-label">Welcome</div>
+  </div>
+
+  <!-- ─── Main Content ─── -->
+  <div class="main">
+    <!-- Sidebar -->
+    <div class="sidebar">
+      <div class="sidebar-label">Journey Stages</div>
+
+      <div class="stage-item active" data-stage="1">
+        <div class="stage-icon">✨</div>
+        <span>Welcome</span>
+      </div>
+      <div class="stage-connector"></div>
+      <div class="stage-item" data-stage="2">
+        <div class="stage-icon">🎯</div>
+        <span>What's your goal?</span>
+      </div>
+      <div class="stage-connector"></div>
+      <div class="stage-item" data-stage="3">
+        <div class="stage-icon">📋</div>
+        <span>Project type</span>
+      </div>
+      <div class="stage-connector"></div>
+      <div class="stage-item" data-stage="4">
+        <div class="stage-icon">🚀</div>
+        <span>Let's start</span>
+      </div>
+    </div>
+
+    <!-- Chat Area -->
+    <div class="chat-area">
+      <div class="messages" id="messages"></div>
+
+      <div class="input-area">
+        <div class="input-wrap">
+          <input type="text" class="input-field" id="userInput" placeholder="Type your message..." autocomplete="off">
+          <button class="btn-send" id="sendBtn" disabled>
+            <svg viewBox="0 0 24 24"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function() {
+  'use strict';
+
+  // ─── Config ───
+  const API_BASE = 'https://stewart-infrastructure-production.up.railway.app';
+  const token = localStorage.getItem('stewart_token');
+  const userRaw = localStorage.getItem('stewart_user');
+
+  // Auth check
+  if (!token) {
+    window.location.href = '/login/';
+    return;
+  }
+
+  let user = {};
+  try { user = JSON.parse(userRaw) || {}; } catch(e) {}
+  const userName = user.name || user.firstName || 'there';
+  const userInitial = (userName[0] || 'U').toUpperCase();
+
+  // ─── State ───
+  let currentStage = 1;
+  let conversationHistory = [];
+  let userGoalCategory = '';
+  let userGoalDetail = '';
+  let suggestedProjectName = '';
+  let suggestedProjectType = '';
+  let suggestedDescription = '';
+  let isWaiting = false;
+  let freeChat = false;
+
+  // ─── DOM ───
+  const messagesEl = document.getElementById('messages');
+  const inputEl = document.getElementById('userInput');
+  const sendBtn = document.getElementById('sendBtn');
+
+  // ─── Input Handling ───
+  inputEl.addEventListener('input', () => {
+    sendBtn.disabled = !inputEl.value.trim() || isWaiting;
+  });
+
+  inputEl.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      if (inputEl.value.trim() && !isWaiting) handleUserInput(inputEl.value.trim());
+    }
+  });
+
+  sendBtn.addEventListener('click', () => {
+    if (inputEl.value.trim() && !isWaiting) handleUserInput(inputEl.value.trim());
+  });
+
+  // ─── Stage Management ───
+  const stageLabels = ['Welcome', "What's your goal?", 'Project type', "Let's start"];
+
+  function setStage(stage) {
+    currentStage = stage;
+
+    // Desktop sidebar
+    document.querySelectorAll('.stage-item').forEach(el => {
+      const s = parseInt(el.dataset.stage);
+      el.classList.remove('active', 'completed');
+      if (s === stage) el.classList.add('active');
+      else if (s < stage) el.classList.add('completed');
+    });
+    document.querySelectorAll('.stage-connector').forEach((el, i) => {
+      el.classList.remove('active-conn', 'completed-conn');
+      if (i + 1 < stage) el.classList.add('completed-conn');
+      else if (i + 1 === stage) el.classList.add('active-conn');
+    });
+
+    // Mobile progress
+    document.querySelectorAll('.progress-dot').forEach(el => {
+      const s = parseInt(el.dataset.stage);
+      el.classList.remove('active', 'completed');
+      if (s === stage) el.classList.add('active');
+      else if (s < stage) el.classList.add('completed');
+    });
+    document.querySelector('.progress-stage-label').textContent = stageLabels[stage - 1] || '';
+  }
+
+  // ─── Message Rendering ───
+  function addStewartMessage(text) {
+    const group = document.createElement('div');
+    group.className = 'msg-group';
+    group.innerHTML = `
+      <div class="msg-avatar">S</div>
+      <div class="msg-content">
+        <div class="msg-bubble">${formatText(text)}</div>
+      </div>`;
+    messagesEl.appendChild(group);
+    scrollToBottom();
+    conversationHistory.push({ role: 'assistant', content: text });
+  }
+
+  function addUserMessage(text) {
+    const group = document.createElement('div');
+    group.className = 'msg-group user';
+    group.innerHTML = `
+      <div class="msg-avatar">${userInitial}</div>
+      <div class="msg-content">
+        <div class="msg-bubble">${escapeHtml(text)}</div>
+      </div>`;
+    messagesEl.appendChild(group);
+    scrollToBottom();
+    conversationHistory.push({ role: 'user', content: text });
+  }
+
+  function showTyping() {
+    const el = document.createElement('div');
+    el.className = 'typing-indicator';
+    el.id = 'typingIndicator';
+    el.innerHTML = `
+      <div class="msg-avatar" style="background:linear-gradient(135deg,var(--gold),var(--gold-light));color:#0a0a14;font-weight:700;font-size:14px;">S</div>
+      <div class="typing-dots"><span></span><span></span><span></span></div>`;
+    messagesEl.appendChild(el);
+    scrollToBottom();
+  }
+
+  function hideTyping() {
+    const el = document.getElementById('typingIndicator');
+    if (el) el.remove();
+  }
+
+  function showOptionCards(options) {
+    const wrap = document.createElement('div');
+    wrap.className = 'option-cards';
+    wrap.id = 'currentOptions';
+    options.forEach(opt => {
+      const card = document.createElement('div');
+      card.className = 'option-card';
+      card.innerHTML = `<span class="oc-emoji">${opt.emoji}</span><span>${opt.label}</span>`;
+      card.addEventListener('click', () => {
+        // Remove option cards
+        wrap.remove();
+        handleUserInput(opt.label, opt.key);
+      });
+      wrap.appendChild(card);
+    });
+    messagesEl.appendChild(wrap);
+    scrollToBottom();
+  }
+
+  function showProjectCard() {
+    const wrap = document.createElement('div');
+    wrap.className = 'project-card';
+    wrap.id = 'projectCard';
+    wrap.innerHTML = `
+      <h3>📋 Create Your Project</h3>
+      <div class="pc-field">
+        <label>Project Name</label>
+        <input type="text" class="pc-input" id="pcName" value="${escapeAttr(suggestedProjectName)}">
+      </div>
+      <div class="pc-field">
+        <label>Project Type</label>
+        <input type="text" class="pc-input" id="pcType" value="${escapeAttr(suggestedProjectType)}" readonly>
+      </div>
+      <div class="pc-field">
+        <label>Description</label>
+        <input type="text" class="pc-input" id="pcDesc" value="${escapeAttr(suggestedDescription)}">
+      </div>
+      <button class="btn-create" id="btnCreateProject">Create Project</button>`;
+    messagesEl.appendChild(wrap);
+    scrollToBottom();
+
+    document.getElementById('btnCreateProject').addEventListener('click', createProject);
+  }
+
+  function showSummaryCard(project) {
+    const wrap = document.createElement('div');
+    wrap.className = 'summary-card';
+    wrap.innerHTML = `
+      <h3>✅ Project Created</h3>
+      <div class="summary-row"><span class="sr-label">Name</span><span class="sr-value">${escapeHtml(project.name)}</span></div>
+      <div class="summary-row"><span class="sr-label">Type</span><span class="sr-value">${escapeHtml(project.type)}</span></div>
+      <div class="summary-row"><span class="sr-label">Status</span><span class="sr-value">Active</span></div>
+      <div class="summary-actions">
+        <button class="btn-dashboard" id="btnGoDash">Go to Dashboard</button>
+        <button class="btn-continue" id="btnContinueChat">Continue Chatting</button>
+      </div>`;
+    messagesEl.appendChild(wrap);
+    scrollToBottom();
+
+    document.getElementById('btnGoDash').addEventListener('click', () => {
+      window.location.href = '/dashboard/';
+    });
+    document.getElementById('btnContinueChat').addEventListener('click', () => {
+      freeChat = true;
+      addStewartMessage("Great! I'm here whenever you need me. Ask me anything about your project or whatever's on your mind.");
+      inputEl.focus();
+    });
+  }
+
+  // ─── API Call ───
+  async function callChatAPI(message) {
+    try {
+      const res = await fetch(API_BASE + '/api/chat', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer ' + token
+        },
+        body: JSON.stringify({ message })
+      });
+      if (!res.ok) throw new Error('API error: ' + res.status);
+      const data = await res.json();
+      return data.response || data.message || "I'm thinking... could you rephrase that?";
+    } catch(err) {
+      console.error('Chat API error:', err);
+      return "Sorry, I had trouble connecting. Let me try again — could you repeat that?";
+    }
+  }
+
+  // ─── Journey Logic ───
+  async function handleUserInput(text, optionKey) {
+    if (isWaiting) return;
+
+    addUserMessage(text);
+    inputEl.value = '';
+    sendBtn.disabled = true;
+
+    // Remove any lingering option cards
+    const opts = document.getElementById('currentOptions');
+    if (opts) opts.remove();
+
+    if (freeChat) {
+      // Pure free-form chat mode
+      isWaiting = true;
+      showTyping();
+      const reply = await callChatAPI(text);
+      hideTyping();
+      addStewartMessage(reply);
+      isWaiting = false;
+      return;
+    }
+
+    if (currentStage === 1) {
+      // User picked a goal category
+      const key = optionKey || classifyGoal(text);
+      userGoalCategory = key;
+      setStage(2);
+
+      if (key === 'just_chat') {
+        freeChat = true;
+        isWaiting = true;
+        showTyping();
+        const reply = await callChatAPI("The user wants to just chat. Respond warmly and ask what's on their mind. Be personable: " + text);
+        hideTyping();
+        addStewartMessage(reply);
+        isWaiting = false;
+        return;
+      }
+
+      // Show follow-up based on category
+      const followUps = {
+        build: {
+          msg: "What are you looking to build? A website, app, campaign, or something else?",
+          options: [
+            { emoji: '🌐', label: 'Website', key: 'website' },
+            { emoji: '📱', label: 'App', key: 'app' },
+            { emoji: '📣', label: 'Marketing campaign', key: 'campaign' },
+            { emoji: '🛒', label: 'E-commerce store', key: 'ecommerce' },
+            { emoji: '✨', label: 'Something else', key: 'other' }
+          ]
+        },
+        plan: {
+          msg: "What area are you focusing on? Business growth, marketing, operations, or finances?",
+          options: [
+            { emoji: '📈', label: 'Business growth', key: 'growth' },
+            { emoji: '📣', label: 'Marketing', key: 'marketing' },
+            { emoji: '⚙️', label: 'Operations', key: 'operations' },
+            { emoji: '💰', label: 'Finances', key: 'finances' },
+            { emoji: '🗺️', label: 'Something else', key: 'other' }
+          ]
+        },
+        automate: {
+          msg: "What tasks eat up your time? I can help streamline them.",
+          options: [
+            { emoji: '📧', label: 'Email & communications', key: 'email' },
+            { emoji: '📊', label: 'Reporting & analytics', key: 'reporting' },
+            { emoji: '🔄', label: 'Repetitive workflows', key: 'workflows' },
+            { emoji: '📅', label: 'Scheduling & planning', key: 'scheduling' },
+            { emoji: '🔧', label: 'Something else', key: 'other' }
+          ]
+        },
+        explore: {
+          msg: "No problem! Tell me about your business and I'll suggest where I can help most.",
+          options: []
+        }
+      };
+
+      const fu = followUps[key] || followUps.explore;
+
+      await delay(400);
+      showTyping();
+      await delay(900);
+      hideTyping();
+      addStewartMessage(fu.msg);
+
+      if (fu.options.length > 0) {
+        showOptionCards(fu.options);
+      }
+      return;
+    }
+
+    if (currentStage === 2) {
+      // User gave detail about their goal
+      userGoalDetail = text;
+      isWaiting = true;
+
+      // Call the real AI for a contextual response
+      showTyping();
+      const contextMsg = `The user wants to "${userGoalCategory}" and specifically mentioned: "${text}". Summarize what you understand they need in 2-3 sentences, then suggest a short project name and project type. Format your response naturally as if you're their executive assistant. Don't use bullet points for the summary, just speak naturally. End with "Let me set that up for you."`;
+      const aiReply = await callChatAPI(contextMsg);
+      hideTyping();
+      addStewartMessage(aiReply);
+
+      // Determine project details from category and detail
+      suggestedProjectName = generateProjectName(userGoalCategory, userGoalDetail);
+      suggestedProjectType = generateProjectType(userGoalCategory, optionKey || userGoalDetail);
+      suggestedDescription = `${capitalize(userGoalCategory)}: ${userGoalDetail}`;
+
+      setStage(3);
+
+      await delay(600);
+      showProjectCard();
+      isWaiting = false;
+      return;
+    }
+
+    // Stages 3-4: if user types while project card is showing, treat as freeform
+    if (currentStage >= 3) {
+      isWaiting = true;
+      showTyping();
+      const reply = await callChatAPI(text);
+      hideTyping();
+      addStewartMessage(reply);
+      isWaiting = false;
+    }
+  }
+
+  function createProject() {
+    const name = document.getElementById('pcName').value.trim() || suggestedProjectName;
+    const type = document.getElementById('pcType').value.trim() || suggestedProjectType;
+    const desc = document.getElementById('pcDesc').value.trim() || suggestedDescription;
+
+    const project = {
+      id: 'proj_' + Date.now(),
+      name: name,
+      type: type,
+      description: desc,
+      created: new Date().toISOString(),
+      status: 'active',
+      journey_context: conversationHistory
+    };
+
+    // Store in localStorage
+    let projects = [];
+    try { projects = JSON.parse(localStorage.getItem('stewart_projects')) || []; } catch(e) {}
+    projects.push(project);
+    localStorage.setItem('stewart_projects', JSON.stringify(projects));
+    localStorage.setItem('stewart_active_project', JSON.stringify(project));
+
+    // Remove project card
+    const pc = document.getElementById('projectCard');
+    if (pc) pc.remove();
+
+    setStage(4);
+
+    addStewartMessage(`Your project "${name}" is all set up! Let's get to work. 🚀`);
+
+    setTimeout(() => {
+      showSummaryCard(project);
+    }, 500);
+  }
+
+  // ─── Helpers ───
+  function classifyGoal(text) {
+    const t = text.toLowerCase();
+    if (/build|create|make|develop|design|website|app|launch/.test(t)) return 'build';
+    if (/plan|strateg|grow|market|budget|financ|roadmap/.test(t)) return 'plan';
+    if (/automat|streamline|efficien|save time|workflow|repetitive/.test(t)) return 'automate';
+    if (/chat|talk|hang|hi|hello|hey/.test(t)) return 'just_chat';
+    return 'explore';
+  }
+
+  function generateProjectName(category, detail) {
+    const d = detail.toLowerCase();
+    if (/website/.test(d)) return 'Website Build';
+    if (/app/.test(d)) return 'App Development';
+    if (/campaign/.test(d)) return 'Marketing Campaign';
+    if (/ecommerce|store|shop/.test(d)) return 'E-Commerce Store';
+    if (/growth/.test(d)) return 'Growth Strategy';
+    if (/marketing/.test(d)) return 'Marketing Plan';
+    if (/operations/.test(d)) return 'Operations Optimization';
+    if (/finance/.test(d)) return 'Financial Planning';
+    if (/email/.test(d)) return 'Email Automation';
+    if (/report/.test(d)) return 'Reporting Dashboard';
+    if (/workflow/.test(d)) return 'Workflow Automation';
+    if (/schedul/.test(d)) return 'Smart Scheduling';
+
+    const typeMap = {
+      build: 'New Build Project',
+      plan: 'Strategic Plan',
+      automate: 'Automation Project',
+      explore: 'Discovery Project'
+    };
+    return typeMap[category] || 'New Project';
+  }
+
+  function generateProjectType(category, detail) {
+    const d = (detail || '').toLowerCase();
+    if (/website|web/.test(d)) return 'Web Development';
+    if (/app|mobile/.test(d)) return 'App Development';
+    if (/campaign|marketing|brand/.test(d)) return 'Marketing';
+    if (/ecommerce|store|shop/.test(d)) return 'E-Commerce';
+    if (/growth|strateg/.test(d)) return 'Strategy';
+    if (/operations/.test(d)) return 'Operations';
+    if (/financ|budget/.test(d)) return 'Finance';
+    if (/email/.test(d)) return 'Automation';
+    if (/report|analytics/.test(d)) return 'Analytics';
+    if (/workflow|automat/.test(d)) return 'Automation';
+    if (/schedul/.test(d)) return 'Operations';
+
+    const typeMap = {
+      build: 'Development',
+      plan: 'Strategy',
+      automate: 'Automation',
+      explore: 'Discovery'
+    };
+    return typeMap[category] || 'General';
+  }
+
+  function capitalize(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
+
+  function formatText(text) {
+    return escapeHtml(text)
+      .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+      .replace(/\n/g, '<br>');
+  }
+
+  function escapeHtml(text) {
+    const d = document.createElement('div');
+    d.textContent = text;
+    return d.innerHTML;
+  }
+
+  function escapeAttr(text) {
+    return text.replace(/"/g, '&quot;').replace(/'/g, '&#39;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  }
+
+  function scrollToBottom() {
+    requestAnimationFrame(() => {
+      messagesEl.scrollTop = messagesEl.scrollHeight;
+    });
+  }
+
+  function delay(ms) {
+    return new Promise(r => setTimeout(r, ms));
+  }
+
+  // ─── Start the Journey ───
+  async function init() {
+    await delay(500);
+    showTyping();
+    await delay(1200);
+    hideTyping();
+
+    addStewartMessage(`Hey${userName !== 'there' ? ' ' + userName : ''}! I'm Stewart, your virtual executive. I'm here to help you get things done. What brings you here today?`);
+
+    await delay(300);
+    showOptionCards([
+      { emoji: '🏗️', label: 'Build something', key: 'build' },
+      { emoji: '📊', label: 'Plan & strategize', key: 'plan' },
+      { emoji: '⚡', label: 'Automate tasks', key: 'automate' },
+      { emoji: '💡', label: "Explore what's possible", key: 'explore' },
+      { emoji: '💬', label: 'Just chat', key: 'just_chat' }
+    ]);
+  }
+
+  init();
+})();
+</script>
+</body>
+</html>
